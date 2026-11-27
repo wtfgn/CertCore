@@ -18,6 +18,7 @@ already fixed.
 | Interval transfer and instance | `Domain/IntervalTransfer.lean`, `Domain/IntervalArrays.lean`, `Domain/IntervalInstance.lean` (M2.6–M2.8, F1/F3/F6) | The **single** trusted transfer (`evalExprAbsOn`/`assignAbsOn`), the support-restricted instance (`bleAbs`/`joinAbs`/`transferAbs`), the checker interface (`entails`, `initOf`, `P_step`), guard refinement, and the array helpers (`lenInterval`, `idxWithin`). |
 | Certificate type + decoder | `Cert.lean` (M3.1 type; M4 decoder) | Holds the untrusted analyzer's states; the decoder must be total. |
 | JSON AST + encoder | `Json.lean`, `CertJson.lean` (M4.1) | Canonical bytes for tests and the decoder; the encoder is not a trust boundary for accepted verdicts. |
+| Total decoder | `CertDecode.lean` (M4.2) | Parses and validates untrusted certificate bytes; every failure is a typed diagnostic. |
 | Checker + generic soundness proof | `Check.lean`, `Proofs.lean` (M3) | Produces the verdict and proves T5. |
 | The `#print axioms` audit | `Audit.lean` (M1/M2/F1/M3.7) | Evidence that the proof rests on nothing extra; CI fails on `Classical.choice`/`sorryAx`. |
 

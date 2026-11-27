@@ -153,6 +153,10 @@ jobs:
       - name: Certificate JSON encoder
         run: lake env lean lean/Tests/CertJson.lean
 
+      # Total certificate decoder (M4.2).
+      - name: Certificate decoder
+        run: lake env lean lean/Tests/CertDecode.lean
+
       # Roadmap §2 rule 5: main never carries an undocumented unproved goal.
       # Word-boundary match so `sorryAx` in prose does not trip it.
       - name: Reject 'sorry' in the trusted tree
