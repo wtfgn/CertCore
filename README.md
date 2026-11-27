@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M4 — certificate wire format (in progress).** M3 is merged and tagged `m3`. M4.1 adds the canonical JSON AST and interval-certificate encoder; M4.2 adds the total parser/decoder; M4.3 proves T10. Round-trip and CLI are next. |
+| Status | **M4 — certificate wire format (in progress).** M3 is merged and tagged `m3`. M4.1 adds the canonical JSON AST and interval-certificate encoder; M4.2 adds the total parser/decoder; M4.3 proves T10; M4.4 checks the canonical wire round-trip. The CLI is next. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -113,6 +113,7 @@ $ lake env lean lean/Tests/CheckSafety.lean       # safety-obligation checks (M3
 $ lake env lean lean/Tests/Golden.lean            # golden accept + check_sound (M3.9)
 $ lake env lean lean/Tests/CertJson.lean           # certificate JSON encoder (M4.1)
 $ lake env lean lean/Tests/CertDecode.lean         # total certificate decoder (M4.2)
+$ lake env lean lean/Tests/CertRoundTrip.lean      # canonical wire round-trip (M4.4)
 $ grep -rnE '\bsorry\b' lean --include='*.lean'  # must print nothing
 $ lake env lean lean/CertCore/Audit.lean         # trusted footprint incl. check_sound; CI fails on Classical.choice/sorryAx
 ```

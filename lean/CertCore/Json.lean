@@ -67,14 +67,13 @@ def skipWs : List UInt8 → List UInt8
 
 def isDigit (c : UInt8) : Bool := decide (48 ≤ c.toNat ∧ c.toNat ≤ 57)
 
-def parseDigits : List UInt8 → Nat × List UInt8
+def parseDigits (acc : Nat) : List UInt8 → Nat × List UInt8
   | c :: cs =>
       if isDigit c then
-        let (n, rest) := parseDigits cs
-        (n * 10 + (c.toNat - 48), rest)
+        parseDigits (acc * 10 + (c.toNat - 48)) cs
       else
-        (0, c :: cs)
-  | [] => (0, [])
+        (acc, c :: cs)
+  | [] => (acc, [])
 
 /-- Parse a canonical unsigned integer: no leading `+`, no leading zero beyond
 `0`, no fraction/exponent. -/
@@ -82,8 +81,7 @@ def parseNat : List UInt8 → Option (Nat × List UInt8)
   | 48 :: rest => some (0, rest)
   | c :: rest =>
       if isDigit c then
-        let (n, rest') := parseDigits (c :: rest)
-        some (n, rest')
+        some (parseDigits 0 (c :: rest))
       else
         none
   | [] => none
