@@ -11,7 +11,7 @@ already fixed.
 | Lean kernel + its toolchain | external, pinned by `lean-toolchain` (v4.36.0) | The only thing that checks proofs. Lean's kernel is the foundational assumption. |
 | Lean's own libraries (`Array`, `Int`, `ByteArray`, `String`) | toolchain, no Mathlib | The decoder uses a small in-tree JSON AST/parser (M4.1–M4.2); no third-party package sits in the TCB (plan D2). |
 | `I32` | `I32.lean` (M1.1) | Defines machine arithmetic. Overflow is observable, and the wrap model is proved to agree with the checked one. |
-| Parser | `.imp` parser planned M4.5; JSON parser present M4.2 | The `.imp` parser is M4.5; the JSON parser is in-tree at M4.2. A parser bug changes what "safe" means (plan §10.1, D5). Both are written in Lean so the TCB is one language. |
+| Parser | `.imp` parser `ImpParser.lean` (M4.5a); JSON parser `Json.lean` (M4.2) | Both frontends are in-tree and written in Lean. A parser bug changes what "safe" means (plan §10.1, D5). |
 | Compiler / CFG frontend | `Semantics.lean` (M1.6) | Lowers the AST to the CFG the semantics runs; a bug changes what the program means. `Cmd.compile` takes a size bound and uses a proof-carrying `place`, so no write is silently dropped. `Program.checkWF`/`compileChecked` validate source WF before allocation; `Program.compile_wf` proves successor range. |
 | Semantics (`eval`, `step`, `run`, `Safe`, `edges`) | `Semantics.lean` (M1) | *Defines* the safety property. `CFG.step_edge` connects `step` to the checker's edges. |
 | Interval domain (values, inclusion, meet, join, top, division) | `Domain/Interval.lean` (M2.1–M2.5, F3/F4) | Defines the boxes, `gamma`, `ble` (sound **and** complete), `meet`, `join`, `top`, and singleton division. A bug here changes a verdict. |
