@@ -152,6 +152,12 @@ an unknown field. Since no decoder exists yet, M4.1 must either (a) keep
 format version for certificates that use `mem`. Record the choice with M4.2;
 until then, emit `mem` only for a `certcore/1`+`mem`-aware consumer.
 
+> **M4.1 decision (2026-11-27).** Keep `certcore/1` and add the optional `mem`
+> field. M4.2's decoder accepts states with or without `mem`, rejects unknown
+> fields, and is tested both ways. No version bump is needed because no v1
+> decoder has shipped; this document is the specification the first decoder
+> implements. See `lean/CertCore/CertJson.lean` and `Tests/CertJson.lean`.
+
 ### 5.2 Reserved kinds (not in v1)
 
 `"domain": {"kind":"product","left":…,"right":…}` with state

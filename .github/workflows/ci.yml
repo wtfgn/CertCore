@@ -149,6 +149,10 @@ jobs:
       - name: Golden accept
         run: lake env lean lean/Tests/Golden.lean
 
+      # Certificate JSON encoder (M4.1).
+      - name: Certificate JSON encoder
+        run: lake env lean lean/Tests/CertJson.lean
+
       # Roadmap §2 rule 5: main never carries an undocumented unproved goal.
       # Word-boundary match so `sorryAx` in prose does not trip it.
       - name: Reject 'sorry' in the trusted tree

@@ -55,6 +55,8 @@ structure Certificate (Abs : Type) where
   labels : Nat
   /-- Number of points (`((Program.compile p).instrs.size)`). -/
   points : Nat
+  /-- `program_hash` from the wire format (decoder/CLI metadata; empty until set). -/
+  programHash : String := ""
   /-- Entry point, label and state. -/
   entry : StateAt Abs
   /-- Row-major `point * labels + label ↦ Option (Option Abs)`. -/

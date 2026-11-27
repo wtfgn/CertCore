@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M3 — checker and T5 complete.** M2 is merged; M3.1–M3.6 add the certificate type, typed diagnostic, checker skeleton, lookup, shape validation and the init/edge/safety obligations. M3.7 proves T5 (`check_sound`, with `D.P (State.init p)` as the base-case premise), M3.8 audits it, and M3.9 proves a golden certificate accepted end-to-end. M4 is next. |
+| Status | **M4 — certificate wire format (in progress).** M3 is merged and tagged `m3`. M4.1 adds the canonical JSON AST and interval-certificate encoder. The total decoder (M4.2), T10, round-trip and CLI are next. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -44,7 +44,9 @@ $ lake env lean lean/CertCore/Audit.lean    # trusted axiom audit incl. check_so
 | `lean/CertCore/Domain/IntervalTransfer.lean` | checked endpoint arithmetic (`add`/`sub`), T4c (M2.6) | **yes** |
 | `lean/CertCore/Domain/IntervalArrays.lean` | abstract array state, `lenInterval`, `idxWithin` and its soundness (M2.7) | **yes** |
 | `lean/CertCore/Domain/IntervalInstance.lean` | assembled `CertDomain` instance: support-restricted `evalExprAbsOn`/`assignAbsOn`, `ble`/`top`/`join`/`transfer`, `entails`, `initOf`, `P_step` (M2.8/F1/F3/F6) | **yes** |
-| `lean/CertCore/Cert.lean` | certificate type (M3.1), total JSON decoder (M4) | **yes** |
+| `lean/CertCore/Cert.lean` | indexed certificate type (M3.1) | **yes** |
+| `lean/CertCore/Json.lean` | minimal JSON AST and canonical renderer (M4.1) | **yes** |
+| `lean/CertCore/CertJson.lean` | interval-certificate encoder (M4.1) | **yes** |
 | `lean/CertCore/Check.lean` | three obligation families, typed diagnostic | **yes** (M3) |
 | `lean/CertCore/Proofs.lean` | T5 checker-soundness proof | **yes** |
 | `lean/CertCore/Audit.lean` | `#print axioms` for the trusted lemmas including `check_sound`; CI fails on `Classical.choice`/`sorryAx` | **yes** |
@@ -109,6 +111,7 @@ $ lake env lean lean/Tests/CheckInit.lean         # init-obligation checks (M3.4
 $ lake env lean lean/Tests/CheckEdges.lean        # edge-obligation checks (M3.5)
 $ lake env lean lean/Tests/CheckSafety.lean       # safety-obligation checks (M3.6)
 $ lake env lean lean/Tests/Golden.lean            # golden accept + check_sound (M3.9)
+$ lake env lean lean/Tests/CertJson.lean           # certificate JSON encoder (M4.1)
 $ grep -rnE '\bsorry\b' lean --include='*.lean'  # must print nothing
 $ lake env lean lean/CertCore/Audit.lean         # trusted footprint incl. check_sound; CI fails on Classical.choice/sorryAx
 ```
