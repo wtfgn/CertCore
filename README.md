@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M4 — certificate wire format (in progress).** M3 is merged and tagged `m3`. M4.1 adds the canonical JSON AST and interval-certificate encoder; M4.2 adds the total parser/decoder; M4.3 proves T10; M4.4 checks the canonical wire round-trip; M4.5a adds the `.imp` parser plus canonical AST JSON/SHA-256. The CLI is next. |
+| Status | **M4 complete — certificate wire format.** M3 is merged and tagged `m3`. M4.1–M4.5 add the canonical encoder, total decoder/T10, wire round-trip, `.imp` parser, canonical AST hash and the `certcore check` CLI. M5 is next. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -27,8 +27,8 @@ The toolchain is pinned by `lean-toolchain` (Lean 4.36.0). With
 $ lake build
 Build completed successfully.
 
-$ lake exe certcore
-certcore 0.1.0 (M3 checker library; JSON decoder/CLI at M4)
+$ lake exe certcore check examples/golden.imp examples/golden.cert.json
+accept
 
 $ lake env lean lean/CertCore/Audit.lean    # trusted axiom audit incl. check_sound; every line [propext, Quot.sound] or smaller
 ```
@@ -49,6 +49,10 @@ $ lake env lean lean/CertCore/Audit.lean    # trusted axiom audit incl. check_so
 | `lean/CertCore/CertJson.lean` | interval-certificate encoder (M4.1) | **yes** |
 | `lean/CertCore/Check.lean` | three obligation families, typed diagnostic | **yes** (M3) |
 | `lean/CertCore/Proofs.lean` | T5 checker-soundness proof | **yes** |
+| `lean/CertCore/Json.lean`, `CertJson.lean`, `CertDecode.lean` | JSON AST, encoder, total decoder (M4.1–M4.2) | **yes** |
+| `lean/CertCore/ImpParser.lean` | `.imp` frontend parser (M4.5a) | **yes** |
+| `lean/CertCore/Sha256.lean`, `AstJson.lean` | canonical AST JSON + `program_hash` (M4.5a) | **yes** |
+| `lean/CertCore/Cli.lean` | `certcore check` CLI (M4.5b) | **yes** |
 | `lean/CertCore/Audit.lean` | `#print axioms` for the trusted lemmas including `check_sound`; CI fails on `Classical.choice`/`sorryAx` | **yes** |
 | `haskell/` | fixpoint engine, widening, certificate emitter | no (M5) |
 | `examples/` | `.imp` benchmark programs | no (M1.11, M10.1) |
