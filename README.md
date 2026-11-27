@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M4 — certificate wire format (in progress).** M3 is merged and tagged `m3`. M4.1 adds the canonical JSON AST and interval-certificate encoder; M4.2 adds the total parser/decoder; M4.3 proves T10; M4.4 checks the canonical wire round-trip; M4.5a adds the `.imp` parser. AST hash and CLI are next. |
+| Status | **M4 — certificate wire format (in progress).** M3 is merged and tagged `m3`. M4.1 adds the canonical JSON AST and interval-certificate encoder; M4.2 adds the total parser/decoder; M4.3 proves T10; M4.4 checks the canonical wire round-trip; M4.5a adds the `.imp` parser plus canonical AST JSON/SHA-256. The CLI is next. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -71,6 +71,7 @@ and the audit command above.
 - [`docs/certcore-roadmap.md`](docs/certcore-roadmap.md) — the *when*; it governs scheduling
 - [`docs/THEOREMS.md`](docs/THEOREMS.md) — the theorem contract, T1–T10
 - [`docs/certificate-v1.md`](docs/certificate-v1.md) — the wire format
+- [`docs/ast-json.md`](docs/ast-json.md) — canonical AST JSON used for `program_hash`
 - [`docs/imp-syntax.md`](docs/imp-syntax.md) — the `.imp` surface syntax
 - [`docs/NONGOALS.md`](docs/NONGOALS.md) — the scope fence
 - [`docs/known-gaps.md`](docs/known-gaps.md) — anything not proved, documented
@@ -115,6 +116,7 @@ $ lake env lean lean/Tests/CertJson.lean           # certificate JSON encoder (M
 $ lake env lean lean/Tests/CertDecode.lean         # total certificate decoder (M4.2)
 $ lake env lean lean/Tests/CertRoundTrip.lean      # canonical wire round-trip (M4.4)
 $ lake env lean lean/Tests/ImpParser.lean          # .imp frontend parser (M4.5a)
+$ lake env lean lean/Tests/AstJson.lean            # canonical AST JSON/SHA-256 (M4.5a)
 $ grep -rnE '\bsorry\b' lean --include='*.lean'  # must print nothing
 $ lake env lean lean/CertCore/Audit.lean         # trusted footprint incl. check_sound; CI fails on Classical.choice/sorryAx
 ```

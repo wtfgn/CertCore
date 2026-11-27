@@ -165,6 +165,10 @@ jobs:
       - name: .imp parser
         run: lake env lean lean/Tests/ImpParser.lean
 
+      # Canonical AST JSON and SHA-256 (M4.5a).
+      - name: AST JSON and program hash
+        run: lake env lean lean/Tests/AstJson.lean
+
       # Roadmap §2 rule 5: main never carries an undocumented unproved goal.
       # Word-boundary match so `sorryAx` in prose does not trip it.
       - name: Reject 'sorry' in the trusted tree

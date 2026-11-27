@@ -10,6 +10,8 @@ import CertCore.Json
 import CertCore.CertJson
 import CertCore.CertDecode
 import CertCore.ImpParser
+import CertCore.Sha256
+import CertCore.AstJson
 import CertCore.Check
 import CertCore.Proofs
 

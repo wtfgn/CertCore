@@ -19,6 +19,7 @@ already fixed.
 | Certificate type + decoder | `Cert.lean` (M3.1 type; M4 decoder) | Holds the untrusted analyzer's states; the decoder must be total. |
 | JSON AST + encoder | `Json.lean`, `CertJson.lean` (M4.1) | Canonical bytes for tests and the decoder; the encoder is not a trust boundary for accepted verdicts. |
 | Total decoder | `CertDecode.lean` (M4.2) | Parses and validates untrusted certificate bytes; every failure is a typed diagnostic. |
+| SHA-256 + AST JSON | `Sha256.lean`, `AstJson.lean` (M4.5a) | Totally computes `program_hash` over the documented canonical AST JSON. Collision resistance is a mismatch detector, not a soundness assumption. |
 | Checker + generic soundness proof | `Check.lean`, `Proofs.lean` (M3) | Produces the verdict and proves T5. |
 | The `#print axioms` audit | `Audit.lean` (M1/M2/F1/M3.7/M4.3) | Evidence that the proof rests on nothing extra; CI fails on `Classical.choice`/`sorryAx`. |
 
