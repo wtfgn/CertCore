@@ -58,6 +58,11 @@ fixed:
   reject a valid invariant. See [`NONGOALS.md`](NONGOALS.md).
 - Certificates of unsafety are out of scope: the protocol proves safety
   properties, it does not produce counterexample certificates.
+- **M4 string parsing is ASCII-only.** The total parser works on UTF-8 bytes to
+  keep T10 choice-free, but currently rejects non-ASCII bytes inside JSON
+  strings. Certificate variable names and the program hash are ASCII; full
+  Unicode string decoding is deferred. This is a decoding limitation, not a
+  crash.
 - **M3 is flat-label only.** `Certificate.wellFormed` requires `labels = 1`;
   multi-label and branch-history certificates are rejected as malformed until
   M9.3 adds the trusted label update. This is a deliberate M3 limitation, not a

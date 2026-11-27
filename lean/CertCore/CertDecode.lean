@@ -23,17 +23,32 @@ abbrev Result (α : Type) := Except (Diagnostic Interval.Abs) α
 def bad {α : Type} (detail : String) : Result α :=
   .error (Diagnostic.malformed detail)
 
+def strBytes (s : String) : List UInt8 := s.toUTF8.toList
+
+def bytesEq : List UInt8 → List UInt8 → Bool
+  | [], [] => true
+  | a :: as, b :: bs => a.toNat == b.toNat && bytesEq as bs
+  | _, _ => false
+
+def strEq (a b : String) : Bool := bytesEq (strBytes a) (strBytes b)
+
+def strMem (x : String) (xs : List String) : Bool := xs.any (strEq x)
+
+def dedupStrs : List String → List String
+  | [] => []
+  | x :: xs => if strMem x xs then dedupStrs xs else x :: dedupStrs xs
+
 /-- A program's variables, in a form the decoder can test for membership. -/
 def programVars (p : Program) : List Var :=
-  (p.body.readVars ++ p.body.assignedVars).eraseDups
+  dedupStrs (p.body.readVars ++ p.body.assignedVars)
 
 def field? (fs : List (String × JValue)) (k : String) : Option JValue :=
-  (List.find? (α := String × JValue) (fun p => p.1 == k) fs).map (fun p => p.2)
+  (List.find? (α := String × JValue) (fun p => strEq p.1 k) fs).map (fun p => p.2)
 
 def exactFields (fs : List (String × JValue)) (names : List String) : Bool :=
-  ((fs.map (fun (p : String × JValue) => p.1) |>.eraseDups.length) == fs.length) &&
+  (((dedupStrs (fs.map (fun (p : String × JValue) => p.1)))).length == fs.length) &&
   (fs.length == names.length) &&
-  names.all (fun n => fs.any (fun (p : String × JValue) => p.1 == n))
+  names.all (fun n => fs.any (fun (p : String × JValue) => strEq p.1 n))
 
 def asObject? : JValue → Option (List (String × JValue))
   | .object fs => some fs
@@ -80,16 +95,16 @@ def decodeInterval (j : JValue) : Result Interval :=
         bad "interval must have exactly lo and hi"
 
 def parseArrKey (s : String) : Option Nat :=
-  match JValue.parseNat s.toList with
+  match JValue.parseNat s.toUTF8.toList with
   | some (n, []) => some n
   | _ => none
 
-def isLowerHex (c : Char) : Bool :=
-  decide (48 ≤ c.val ∧ c.val ≤ 57) ||
-  decide (97 ≤ c.val ∧ c.val ≤ 102)
+def isLowerHex (c : UInt8) : Bool :=
+  decide (48 ≤ c.toNat ∧ c.toNat ≤ 57) ||
+  decide (97 ≤ c.toNat ∧ c.toNat ≤ 102)
 
 def isHash64 (s : String) : Bool :=
-  s.length == 64 && s.toList.all isLowerHex
+  (strBytes s).length == 64 && (strBytes s).all isLowerHex
 
 def isPow2Size (n : Nat) : Bool :=
   n == 2 || n == 4 || n == 8 || n == 16 || n == 32 || n == 64
@@ -99,7 +114,7 @@ are interval literals (top omission applies). -/
 def decodeVars (p : Program) : List (String × JValue) → Result (List (String × Interval))
   | [] => .ok []
   | (k, v) :: rest =>
-      if !(programVars p).elem k then
+      if !strMem k (programVars p) then
         bad s!"unknown variable {k}"
       else
         match decodeInterval v with
@@ -129,7 +144,7 @@ def decodeMem (p : Program) : List (String × JValue) → Result (List (Nat × I
 def buildAbs (vars : List (String × Interval)) (mem : List (Nat × Interval)) :
     Interval.Abs :=
   { vars := fun x =>
-      match List.find? (α := String × Interval) (fun p => p.1 == x) vars with
+      match List.find? (α := String × Interval) (fun p => strEq p.1 x) vars with
       | some p => p.2
       | none => Interval.top,
     mem := fun a =>
@@ -141,7 +156,7 @@ def decodeVarsObject (p : Program) (j : JValue) : Result (List (String × Interv
   match asObject? j with
   | none => bad "vars is not an object"
   | some fs =>
-      if (fs.map (fun p => p.1) |>.eraseDups.length) == fs.length then
+      if (dedupStrs (fs.map (fun p => p.1))).length == fs.length then
         decodeVars p fs
       else
         bad "duplicate variable key"
@@ -150,7 +165,7 @@ def decodeMemObject (p : Program) (j : JValue) : Result (List (Nat × Interval))
   match asObject? j with
   | none => bad "mem is not an object"
   | some fs =>
-      if (fs.map (fun p => p.1) |>.eraseDups.length) == fs.length then
+      if (dedupStrs (fs.map (fun p => p.1))).length == fs.length then
         decodeMem p fs
       else
         bad "duplicate array key"
@@ -163,31 +178,33 @@ def decodeState (p : Program) (j : JValue) : Result (Option Interval.Abs) :=
   | some fs =>
       match decodeStringField fs "kind" with
       | .error e => .error e
-      | .ok "bot" =>
-          if exactFields fs ["kind"] then .ok none
-          else bad "bot state carries extra fields"
-      | .ok "itv" =>
-          if exactFields fs ["kind", "vars"] then
-            match field? fs "vars" with
-            | none => bad "itv state has no vars"
-            | some vj =>
-                match decodeVarsObject p vj with
-                | .error e => .error e
-                | .ok vars =>
-                    .ok (some (buildAbs vars []))
-          else if exactFields fs ["kind", "vars", "mem"] then
-            match field? fs "vars", field? fs "mem" with
-            | some vj, some mj =>
-                match decodeVarsObject p vj with
-                | .error e => .error e
-                | .ok vars =>
-                    match decodeMemObject p mj with
-                    | .error e => .error e
-                    | .ok mem => .ok (some (buildAbs vars mem))
-            | _, _ => bad "itv state has no vars/mem"
+      | .ok kind =>
+          if strEq kind "bot" then
+            if exactFields fs ["kind"] then .ok none
+            else bad "bot state carries extra fields"
+          else if strEq kind "itv" then
+            if exactFields fs ["kind", "vars"] then
+              match field? fs "vars" with
+              | none => bad "itv state has no vars"
+              | some vj =>
+                  match decodeVarsObject p vj with
+                  | .error e => .error e
+                  | .ok vars =>
+                      .ok (some (buildAbs vars []))
+            else if exactFields fs ["kind", "vars", "mem"] then
+              match field? fs "vars", field? fs "mem" with
+              | some vj, some mj =>
+                  match decodeVarsObject p vj with
+                  | .error e => .error e
+                  | .ok vars =>
+                      match decodeMemObject p mj with
+                      | .error e => .error e
+                      | .ok mem => .ok (some (buildAbs vars mem))
+              | _, _ => bad "itv state has no vars/mem"
+            else
+              bad "itv state fields must be kind, vars, optional mem"
           else
-            bad "itv state fields must be kind, vars, optional mem"
-      | .ok _ => bad "unknown state kind"
+            bad "unknown state kind"
 
 def decodePointState (p : Program) (labels : Nat) (j : JValue) :
     Result (StateAt Interval.Abs) :=
@@ -255,20 +272,19 @@ def decodeLabels (j : JValue) : Result Nat :=
       if exactFields fs ["kind", "size", "scheme"] then
         match decodeStringField fs "kind", decodeNatField fs "size",
             decodeStringField fs "scheme" with
-        | .ok "flat", .ok size, .ok scheme =>
-            if size < 1 || size > 64 then
+        | .ok kind, .ok size, .ok scheme =>
+            if !strEq kind "flat" then
+              bad "labels.kind must be flat"
+            else if size < 1 || size > 64 then
               bad "labels.size out of range"
             else if size = 1 then
-              if scheme = "none" then .ok 1 else bad "scheme must be none for size 1"
-            else if isPow2Size size then
-              if scheme = "branch-history" then .ok size
-              else bad "scheme must be branch-history for size > 1"
+              if strEq scheme "none" then .ok 1
+              else bad "scheme must be none for size 1"
             else
-              bad "branch-history size must be a power of two"
+              bad "M3 decoder supports only the flat one-label scheme"
         | .error e, _, _ => .error e
         | _, .error e, _ => .error e
         | _, _, .error e => .error e
-        | _, _, _ => bad "unsupported labels kind/scheme"
       else
         bad "labels fields must be kind, size, scheme"
 
@@ -278,8 +294,9 @@ def decodeDomain (j : JValue) : Result Unit :=
   | some fs =>
       if exactFields fs ["kind"] then
         match decodeStringField fs "kind" with
-        | .ok "interval" => .ok ()
-        | .ok _ => .error (Diagnostic.unsupportedDomain "unsupported domain")
+        | .ok kind =>
+            if strEq kind "interval" then .ok ()
+            else .error (Diagnostic.unsupportedDomain "unsupported domain")
         | .error e => .error e
       else
         bad "domain fields must be kind"
@@ -295,50 +312,79 @@ def decodeValue (p : Program) (j : JValue) : Result (Certificate Interval.Abs) :
       else
         match decodeStringField fs "format" with
         | .error e => .error e
-        | .ok "certcore/1" =>
-            match decodeStringField fs "program_hash" with
-            | .error e => .error e
-            | .ok hash =>
-                if !isHash64 hash then
-                  bad "program_hash must be 64 lowercase hex characters"
-                else
-                  match field? fs "domain", field? fs "labels" with
-                  | some dj, some lj =>
-                      match decodeDomain dj with
-                      | .error e => .error e
-                      | .ok () =>
-                          match decodeLabels lj with
-                          | .error e => .error e
-                          | .ok labels =>
-                              let points := (Program.compile p).instrs.size
-                              match field? fs "entry", field? fs "states" with
-                              | some ej, some sj =>
-                                  match decodePointState p labels ej with
-                                  | .error e => .error e
-                                  | .ok entry =>
-                                      if entry.point ≠ p.entry then
-                                        bad "entry point is not the program entry"
-                                      else
-                                        match decodeStates p points labels
-                                            entry.point entry.label sj with
-                                        | .error e => .error e
-                                        | .ok states =>
-                                            .ok
-                                              { labels := labels,
-                                                points := points,
-                                                programHash := hash,
-                                                entry := entry,
-                                                states := states }
-                              | _, _ => bad "missing entry/states"
-                  | _, _ => bad "missing domain/labels"
-        | .ok _ => bad "unsupported certificate format"
-
-/-- Decode certificate bytes. Any parse or validation failure is a typed
-`Diagnostic`; this function is total. -/
-def decode (p : Program) (s : String) : Result (Certificate Interval.Abs) :=
+        | .ok fmt =>
+            if strEq fmt "certcore/1" then
+              match decodeStringField fs "program_hash" with
+              | .error e => .error e
+              | .ok hash =>
+                  if !isHash64 hash then
+                    bad "program_hash must be 64 lowercase hex characters"
+                  else
+                    match field? fs "domain", field? fs "labels" with
+                    | some dj, some lj =>
+                        match decodeDomain dj with
+                        | .error e => .error e
+                        | .ok () =>
+                            match decodeLabels lj with
+                            | .error e => .error e
+                            | .ok labels =>
+                                let points := (Program.compile p).instrs.size
+                                match field? fs "entry", field? fs "states" with
+                                | some ej, some sj =>
+                                    match decodePointState p labels ej with
+                                    | .error e => .error e
+                                    | .ok entry =>
+                                        if entry.point ≠ p.entry then
+                                          bad "entry point is not the program entry"
+                                        else
+                                          match decodeStates p points labels
+                                              entry.point entry.label sj with
+                                          | .error e => .error e
+                                          | .ok states =>
+                                              .ok
+                                                { labels := labels,
+                                                  points := points,
+                                                  programHash := hash,
+                                                  entry := entry,
+                                                  states := states }
+                                | _, _ => bad "missing entry/states"
+                    | _, _ => bad "missing domain/labels"
+            else bad "unsupported certificate format"
+/-- The parsing/validation core. It already checks the format fields; the public
+`decode` adds a final shape gate so T10 can be a short wrapper proof. -/
+def decodeCore (p : Program) (s : String) : Result (Certificate Interval.Abs) :=
   match JValue.parse s with
   | none => bad "malformed JSON"
   | some j => decodeValue p j
+
+/-- Decode certificate bytes. Any parse or validation failure is a typed
+`Diagnostic`; this function is total. The final `wellFormed` gate also makes the
+decoder's output acceptable to the M3 checker. -/
+def decode (p : Program) (s : String) : Result (Certificate Interval.Abs) :=
+  match decodeCore p s with
+  | .error e => .error e
+  | .ok c => if c.wellFormed p then .ok c else bad "decoded certificate shape"
+
+/-- T10: decoder soundness. A successful decode yields a certificate whose M3
+structural predicate holds. -/
+theorem decode_sound (p : Program) (s : String) (c : Certificate Interval.Abs)
+    (h : decode p s = .ok c) : c.wellFormed p = true := by
+  unfold decode at h
+  cases hcore : decodeCore p s with
+  | error e =>
+      rw [hcore] at h
+      cases h
+  | ok c' =>
+      rw [hcore] at h
+      change (if c'.wellFormed p then Except.ok c'
+        else bad "decoded certificate shape") = Except.ok c at h
+      by_cases hwf : c'.wellFormed p = true
+      · rw [ite_eq_left hwf] at h
+        cases h
+        exact hwf
+      · rw [ite_eq_right hwf] at h
+        unfold bad at h
+        cases h
 
 end CertDecode
 

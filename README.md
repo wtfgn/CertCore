@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M4 — certificate wire format (in progress).** M3 is merged and tagged `m3`. M4.1 adds the canonical JSON AST and interval-certificate encoder; M4.2 adds the total parser/decoder. T10, round-trip and CLI are next. |
+| Status | **M4 — certificate wire format (in progress).** M3 is merged and tagged `m3`. M4.1 adds the canonical JSON AST and interval-certificate encoder; M4.2 adds the total parser/decoder; M4.3 proves T10. Round-trip and CLI are next. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
