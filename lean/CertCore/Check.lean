@@ -135,6 +135,22 @@ def Certificate.stateAtEntry (D : CertDomain) (c : Certificate D.Abs)
   else
     c.stateAt D p l
 
+/-- Deterministic label routing for a flat branch-history width. A branch
+pushes its polarity into the low bit and drops the high bit; atomic edges keep
+the label. `width` is a power of two (1, 2, 4, ...). -/
+def nextLabel (width : Nat) (c : EdgeCmd) (l : Label) : Label :=
+  match c with
+  | .assume _ true => (2 * l + 1) % width
+  | .assume _ false => (2 * l) % width
+  | .atomic _ => l
+
+theorem nextLabel_lt {width : Nat} (hw : 0 < width) (c : EdgeCmd) {l : Label}
+    (hl : l < width) : nextLabel width c l < width := by
+  cases c with
+  | atomic cmd => exact hl
+  | assume b pol =>
+      cases pol <;> exact Nat.mod_lt _ hw
+
 /-! ## M3.6 safety predicates
 
 Safety obligations are structural, derived from the compiled instruction at a
@@ -294,7 +310,8 @@ def checkEdgeLabels (D : CertDomain) (p : Program) (cert : Certificate D.Abs)
           checkEdgeLabels D p cert e ls
       | some src =>
           let expected := D.transfer e.cmd src
-          match cert.stateAtEntry D e.dst l with
+          let l' := nextLabel cert.labels e.cmd l
+          match cert.stateAtEntry D e.dst l' with
           | none => .error (Diagnostic.ofEdgeBot e l expected)
           | some actual =>
               if D.ble expected actual then

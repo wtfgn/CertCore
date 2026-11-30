@@ -83,14 +83,14 @@ theorem wellFormed_entry_label {Abs : Type} {p : Program} {cert : Certificate Ab
   have h' := h
   simp only [Certificate.wellFormed, Bool.and_eq_true, Nat.blt_eq,
     decide_eq_true_eq] at h'
-  exact h'.1.1.1.1.2
+  exact h'.1.1.1.1.1.2
 
 theorem wellFormed_entry_point {Abs : Type} {p : Program} {cert : Certificate Abs}
     (h : cert.wellFormed p = true) : cert.entry.point = p.entry := by
   have h' := h
   simp only [Certificate.wellFormed, Bool.and_eq_true, Nat.blt_eq,
     decide_eq_true_eq] at h'
-  exact h'.1.1.1.2
+  exact h'.1.1.1.1.2
 
 theorem checkInit_entry {D : CertDomain} {p : Program} {cert : Certificate D.Abs}
     (h : checkInit D p cert = .ok ()) (hwf : cert.wellFormed p = true) :
@@ -109,7 +109,7 @@ theorem checkEdgeLabels_tail {D : CertDomain} {p : Program}
   cases hs : cert.stateAtEntry D e.src l with
   | none => simpa [hs] using h
   | some a =>
-      cases ht : cert.stateAtEntry D e.dst l with
+      cases ht : cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) with
       | none => simp [hs, ht] at h
       | some b =>
           simp only [hs, ht] at h
@@ -121,7 +121,7 @@ theorem checkEdgeLabels_head {D : CertDomain} {p : Program}
     {cert : Certificate D.Abs} {e : Edge} {l : Label} {ls : List Label}
     (h : checkEdgeLabels D p cert e (l :: ls) = .ok ()) :
     ∀ a, cert.stateAtEntry D e.src l = some a →
-      ∃ b, cert.stateAtEntry D e.dst l = some b ∧
+      ∃ b, cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) = some b ∧
         D.ble (D.transfer e.cmd a) b = true := by
   intro a hsrc
   simp only [checkEdgeLabels] at h
@@ -131,7 +131,7 @@ theorem checkEdgeLabels_head {D : CertDomain} {p : Program}
       simp only [hs] at h
       rw [hs] at hsrc
       cases hsrc
-      cases ht : cert.stateAtEntry D e.dst l with
+      cases ht : cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) with
       | none => simp [ht] at h
       | some b =>
           simp only [ht] at h
@@ -144,7 +144,7 @@ theorem checkEdgeLabels_ok {D : CertDomain} {p : Program}
     {cert : Certificate D.Abs} {e : Edge} {ls : List Label}
     (h : checkEdgeLabels D p cert e ls = .ok ()) :
     ∀ l, l ∈ ls → ∀ a, cert.stateAtEntry D e.src l = some a →
-      ∃ b, cert.stateAtEntry D e.dst l = some b ∧
+      ∃ b, cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) = some b ∧
         D.ble (D.transfer e.cmd a) b = true := by
   induction ls with
   | nil =>
@@ -161,7 +161,7 @@ theorem checkEdgesFrom_ok {D : CertDomain} {p : Program}
     (h : checkEdgesFrom D p cert es = .ok ()) :
     ∀ e, e ∈ es → ∀ l, l ∈ List.range cert.labels →
       ∀ a, cert.stateAtEntry D e.src l = some a →
-        ∃ b, cert.stateAtEntry D e.dst l = some b ∧
+        ∃ b, cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) = some b ∧
           D.ble (D.transfer e.cmd a) b = true := by
   induction es with
   | nil =>
@@ -184,7 +184,7 @@ theorem checkEdges_ok {D : CertDomain} {p : Program}
     (h : checkEdges D p cert = .ok ()) :
     ∀ e, e ∈ (Program.compile p).edges → ∀ l, l ∈ List.range cert.labels →
       ∀ a, cert.stateAtEntry D e.src l = some a →
-        ∃ b, cert.stateAtEntry D e.dst l = some b ∧
+        ∃ b, cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) = some b ∧
           D.ble (D.transfer e.cmd a) b = true :=
   checkEdgesFrom_ok h
 
@@ -349,25 +349,26 @@ def CertInv (D : CertDomain) (cert : Certificate D.Abs) (label : Label)
   ∃ a, cert.stateAtEntry D pt label = some a ∧ D.gamma a s
 
 theorem run_inv {D : CertDomain} {cert : Certificate D.Abs} {cfg : CFG}
-    {label : Label}
-    (hprog : ∀ pt s, pt < cfg.instrs.size → D.P s →
-      CertInv D cert label pt s →
-      ∃ q s', CFG.step cfg pt s = some (q, s') ∧ q < cfg.instrs.size ∧
-        D.P s' ∧ CertInv D cert label q s') :
-    ∀ n pt s, pt < cfg.instrs.size → D.P s →
-      CertInv D cert label pt s →
-      ∃ q s', CFG.run cfg n pt s = some (q, s') ∧ q < cfg.instrs.size ∧
-        D.P s' ∧ CertInv D cert label q s' := by
+    (hprog : ∀ pt s l, l < cert.labels → pt < cfg.instrs.size → D.P s →
+      CertInv D cert l pt s →
+      ∃ q s' l', CFG.step cfg pt s = some (q, s') ∧ q < cfg.instrs.size ∧
+        D.P s' ∧ l' < cert.labels ∧ CertInv D cert l' q s') :
+    ∀ n pt s l, l < cert.labels → pt < cfg.instrs.size → D.P s →
+      CertInv D cert l pt s →
+      ∃ q s' l', CFG.run cfg n pt s = some (q, s') ∧ q < cfg.instrs.size ∧
+        D.P s' ∧ l' < cert.labels ∧ CertInv D cert l' q s' := by
   intro n
   induction n with
   | zero =>
-      intro pt s hlt hP hinv
-      exact ⟨pt, s, rfl, hlt, hP, hinv⟩
+      intro pt s l hl hlt hP hinv
+      exact ⟨pt, s, l, rfl, hlt, hP, hl, hinv⟩
   | succ n ih =>
-      intro pt s hlt hP hinv
-      rcases hprog pt s hlt hP hinv with ⟨q, s', hstep, hq, hP', hinv'⟩
-      rcases ih q s' hq hP' hinv' with ⟨q', s'', hrun, hq', hP'', hinv''⟩
-      refine ⟨q', s'', ?_, hq', hP'', hinv''⟩
+      intro pt s l hl hlt hP hinv
+      rcases hprog pt s l hl hlt hP hinv with
+        ⟨q, s', l', hstep, hq, hP', hl', hinv'⟩
+      rcases ih q s' l' hl' hq hP' hinv' with
+        ⟨q', s'', l'', hrun, hq', hP'', hl'', hinv''⟩
+      refine ⟨q', s'', l'', ?_, hq', hP'', hl'', hinv''⟩
       simp [CFG.run, hstep, hrun]
 
 /-- Every `I32` value has `|a| ≤ 2^31`. -/
@@ -593,24 +594,24 @@ theorem instrAt_some_of_lt {cfg : CFG} {p : Point} (h : p < cfg.instrs.size) :
 invariant-preserving step. -/
 theorem step_progress {D : CertDomain} {p : Program} {cert : Certificate D.Abs}
     (hEdges : checkEdges D p cert = .ok ())
-    (hSafety : checkSafety D p cert = .ok ())
-    (hlabel : cert.entry.label ∈ List.range cert.labels) :
-    ∀ pt s, pt < (Program.compile p).instrs.size → D.P s →
-      CertInv D cert cert.entry.label pt s →
-      ∃ q s', CFG.step (Program.compile p) pt s = some (q, s') ∧
-        q < (Program.compile p).instrs.size ∧ D.P s' ∧
-        CertInv D cert cert.entry.label q s' := by
-  intro pt s hlt hPs hinv
+    (hSafety : checkSafety D p cert = .ok ()) :
+    ∀ pt s l, l < cert.labels → pt < (Program.compile p).instrs.size → D.P s →
+      CertInv D cert l pt s →
+      ∃ q s' l', CFG.step (Program.compile p) pt s = some (q, s') ∧
+        q < (Program.compile p).instrs.size ∧ D.P s' ∧ l' < cert.labels ∧
+        CertInv D cert l' q s' := by
+  intro pt s l hl hlt hPs hinv
   rcases hinv with ⟨a, hstate, hgamma⟩
   rcases instrAt_some_of_lt hlt with ⟨instr, hi⟩
-  have hsafe := checkSafety_ok hSafety pt hlt instr hi cert.entry.label hlabel a hstate
+  have hmem : l ∈ List.range cert.labels := List.mem_range.mpr hl
+  have hsafe := checkSafety_ok hSafety pt hlt instr hi l hmem a hstate
   have hent := D.entails_sound hsafe hPs hgamma
   rcases instrSafe_step hi hent with ⟨q, s', hstep⟩
   rcases CFG.step_edge hstep with ⟨e, he, hsrc, hdst, hexec⟩
-  have hsrcState : cert.stateAtEntry D e.src cert.entry.label = some a := by
+  have hsrcState : cert.stateAtEntry D e.src l = some a := by
     rw [hsrc]
     exact hstate
-  rcases checkEdges_ok hEdges e he cert.entry.label hlabel a hsrcState with
+  rcases checkEdges_ok hEdges e he l hmem a hsrcState with
     ⟨b, htarget, hble⟩
   have hPs' := D.P_step hPs hexec
   have htrans := D.transfer_sound hPs hgamma hexec hPs'
@@ -618,7 +619,10 @@ theorem step_progress {D : CertDomain} {p : Program} {cert : Certificate D.Abs}
   have hq : q < (Program.compile p).instrs.size := by
     have := (Program.compile_wf p).edges_dst_lt e he
     simpa [hdst] using this
-  refine ⟨q, s', hstep, hq, hPs', ?_⟩
+  let l' := nextLabel cert.labels e.cmd l
+  have hl' : l' < cert.labels :=
+    nextLabel_lt (Nat.zero_lt_of_lt hl) e.cmd hl
+  refine ⟨q, s', l', hstep, hq, hPs', hl', ?_⟩
   refine ⟨b, ?_, hb⟩
   rw [← hdst]
   exact htarget
@@ -646,16 +650,17 @@ theorem check_sound {D : CertDomain} {p : Program} {cert : Certificate D.Abs}
     (hP : D.P (State.init p)) (h : check D p cert = .ok ()) :
     Program.safe p := by
   rcases check_parts h with ⟨hpWF, hcert, hInit, hEdges, hSafety⟩
-  have hlabel : cert.entry.label ∈ List.range cert.labels :=
-    List.mem_range.mpr (wellFormed_entry_label (p := p) (cert := cert) hcert)
+  have hlabel : cert.entry.label < cert.labels :=
+    wellFormed_entry_label (p := p) (cert := cert) hcert
   let cfg := Program.compile p
-  have hprog := step_progress (D := D) (p := p) (cert := cert) hEdges hSafety hlabel
+  have hprog := step_progress (D := D) (p := p) (cert := cert) hEdges hSafety
   have hinitInv := init_inv (D := D) (p := p) (cert := cert) hcert hInit hP
   refine ⟨?_, ?_⟩
   · simpa [Program.WF] using hpWF
   · intro n
-    rcases run_inv hprog n cfg.entry (State.init p) (Program.compile_wf p).1 hP
-      hinitInv with ⟨q, s', hrun, hq, hP', hinv⟩
+    rcases run_inv hprog n cfg.entry (State.init p) cert.entry.label hlabel
+      (Program.compile_wf p).1 hP hinitInv with
+      ⟨q, s', l', hrun, hq, hP', hl', hinv⟩
     rw [hrun]
     simp
 

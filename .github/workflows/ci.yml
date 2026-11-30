@@ -203,6 +203,10 @@ jobs:
       - name: Label product
         run: lake env lean lean/Tests/LabelProduct.lean
 
+      # Branch label routing (M9.5).
+      - name: Label routing
+        run: lake env lean lean/Tests/LabelRouting.lean
+
       # End-to-end CLI on the golden pair (M4.5b).
       - name: CLI accepts golden pair
         run: |

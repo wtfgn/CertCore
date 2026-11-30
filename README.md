@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M9 in progress — M9.5 label depth.** M9.1–M9.4 add flat labels, the instrumented step, T9, and `D × Flat(K)`; M9.5 adds `--depth 0|1|2` and records 1/2/4-label certificate sizes. Path-sensitive routing is still M9.6. |
+| Status | **M9 in progress — M9.5 label depth.** M9.1–M9.4 add flat labels, the instrumented step, T9, and `D × Flat(K)`; M9.5 adds `--depth 0|1|2`, records 1/2/4-label certificate sizes, and routes branch labels in the trusted checker. The label-aware analyzer/demo is M9.6. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |

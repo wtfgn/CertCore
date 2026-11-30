@@ -135,6 +135,10 @@ point carries no certificate state. -/
 def haltRowEmpty {Abs : Type} (c : Certificate Abs) : Bool :=
   (List.range c.labels).all (fun l => cellAbsent c (c.points - 1) l)
 
+/-- M9.5 label counts are powers of two: 1, 2, 4, ..., 64. -/
+def isPow2Labels (n : Nat) : Bool :=
+  n = 1 || n = 2 || n = 4 || n = 8 || n = 16 || n = 32 || n = 64
+
 /-- Structural well-formedness of a certificate for a program (M3.3/M4).
 
 This is the shape contract, not the semantic invariant: M3 is flat-label only
@@ -154,7 +158,8 @@ def wellFormed {Abs : Type} (p : Program) (c : Certificate Abs) : Bool :=
   decide (c.entry.point = p.entry) &&
   (c.states.size == c.points * c.labels) &&
   cellAbsent c c.entry.point c.entry.label &&
-  c.haltRowEmpty
+  c.haltRowEmpty &&
+  isPow2Labels c.labels
 
 /-- Propositional form of `wellFormed`, for checker soundness proofs. -/
 def WellFormed {Abs : Type} (p : Program) (c : Certificate Abs) : Prop :=

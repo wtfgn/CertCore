@@ -282,8 +282,8 @@ def decodeLabels (j : JValue) : Result Nat :=
               if strEq scheme "none" then .ok 1
               else bad "scheme must be none for size 1"
             else
-              if strEq scheme "branch-history" then .ok size
-              else bad "scheme must be branch-history for size > 1"
+              if isPow2Size size && strEq scheme "branch-history" then .ok size
+              else bad "scheme must be branch-history and size a power of two for size > 1"
         | .error e, _, _ => .error e
         | _, .error e, _ => .error e
         | _, _, .error e => .error e
