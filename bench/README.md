@@ -20,7 +20,7 @@ reproducible from the CSV alone; no notebook state, no manual steps.
 ## M5.7 differential
 
 ```console
-$ python bench/diff_transfer.py --count 500 --seed 2026
+$ python bench/diff_transfer.py --count 1000 --seed 2027
 ```
 
 The script writes `scratch/diff_transfer_cases.json`, runs `certcore transfer` on

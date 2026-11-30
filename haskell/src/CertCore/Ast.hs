@@ -7,6 +7,7 @@ module CertCore.Ast
   , BExp (..)
   , CmpOp (..)
   , parseProgram
+  , parseExpr
   , renderProgram
   , validateProgram
   ) where

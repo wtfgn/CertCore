@@ -2,12 +2,15 @@
 
 module Main (main) where
 
-import CertCore.Ast (CmpOp (..))
+import CertCore.Ast (CmpOp (..), parseExpr)
 import CertCore.Interval
 import CertCore.Json (JValue (..), parseJson)
+import CertCore.Transfer (Abs (..), evalExprOn)
+import qualified Data.Map.Strict as M
 import Data.Int (Int32)
 import qualified Data.ByteString as BS
 import Data.Text (Text)
+import Text.Read (readMaybe)
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
 import qualified Data.Text.IO as TIO
@@ -69,9 +72,51 @@ renderInterval (Itv lo hi) =
 err :: Text -> JValue
 err e = JObject [("error", JString e)]
 
+parseVars :: JValue -> Either Text (M.Map Text Interval)
+parseVars (JObject fs) =
+  M.fromList <$> mapM one fs
+  where
+    one (k, v) = (,) k <$> parseInterval v
+parseVars _ = Left "vars not object"
+
+parseMem :: JValue -> Either Text (M.Map Int Interval)
+parseMem (JObject fs) =
+  M.fromList <$> mapM one fs
+  where
+    one (k, v) =
+      case readMaybe (T.unpack k) :: Maybe Int of
+        Just n -> (,) n <$> parseInterval v
+        Nothing -> Left "mem key"
+parseMem _ = Left "mem not object"
+
+parseArrays :: JValue -> Either Text [Int]
+parseArrays (JArray xs) = mapM one xs
+  where
+    one (JInt n)
+      | n >= 0 && n <= 2147483647 = Right (fromInteger n)
+      | otherwise = Left "array length"
+    one _ = Left "array length"
+parseArrays _ = Left "arrays not array"
+
+evalCase :: [(Text, JValue)] -> JValue
+evalCase fs =
+  case (field fs "expr", field fs "vars", field fs "mem", field fs "arrays") of
+    (Just ej, Just vj, Just mj, Just aj) ->
+      case (parseExpr ej, parseVars vj, parseMem mj, parseArrays aj) of
+        (Right e, Right vars, Right mem, Right arrays) ->
+          let abs' = Abs vars mem
+              lengths a = arrays !! a
+              support = [0 .. length arrays - 1]
+           in renderInterval (evalExprOn lengths (M.keys vars) support abs' e)
+        (Left e, _, _, _) -> err e
+        (_, Left e, _, _) -> err e
+        (_, _, Left e, _) -> err e
+        (_, _, _, Left e) -> err e
+    _ -> err "eval fields"
 caseJson :: JValue -> JValue
 caseJson (JObject fs) =
   case field fs "op" of
+    Just (JString "eval") -> evalCase fs
     Just (JString "add") -> binary "add" add fs
     Just (JString "sub") -> binary "sub" sub fs
     Just (JString "mul") -> binary "mul" (\_ _ -> top) fs

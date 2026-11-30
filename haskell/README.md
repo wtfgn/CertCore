@@ -65,6 +65,5 @@ kind) with a schema error and exit 1, and accepts
 
 ## Next
 
-M5.7's primitive differential is complete; full random state/expression cases
-remain. The wire contract is [`../docs/ast-json.md`](../docs/ast-json.md); the
-emitter is `certcore ast`.
+M5 is complete. The wire contract is [`../docs/ast-json.md`](../docs/ast-json.md);
+the emitter is `certcore ast`.

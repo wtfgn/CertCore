@@ -3,7 +3,7 @@ name:               certcore-analyzer
 version:            0.1.0.0
 build-type:         Simple
 synopsis:           CertCore untrusted Haskell analyzer
-description:        M5.7 typed AST, transfer, CFG/worklist, widening, emitter, repair and differential CLI.
+description:        M5 complete analyzer: AST, transfer, CFG/worklist, widening, emitter, repair and differential CLI.
 license:            BSD-3-Clause
 author:             CertCore
 maintainer:         certcore

@@ -42,6 +42,43 @@ def interval(rng: random.Random):
     return {"lo": lo, "hi": hi}
 
 
+def expr(rng: random.Random, depth: int, n_arrays: int):
+    if depth <= 0:
+        kind = rng.choice(["const", "var", "read", "len"])
+    else:
+        kind = rng.choice(["const", "var", "add", "sub", "mul", "div", "read", "len"])
+    if kind == "const":
+        return {"kind": "const", "value": rng.randint(-10, 10)}
+    if kind == "var":
+        return {"kind": "var", "name": rng.choice(VARS)}
+    if kind == "len":
+        return {"kind": "len", "array": rng.randrange(n_arrays) if n_arrays else 99}
+    if kind == "read":
+        return {
+            "kind": "read",
+            "array": rng.randrange(n_arrays) if n_arrays else 99,
+            "index": expr(rng, depth - 1, n_arrays),
+        }
+    return {
+        "kind": kind,
+        "left": expr(rng, depth - 1, n_arrays),
+        "right": expr(rng, depth - 1, n_arrays),
+    }
+
+
+def eval_case(rng: random.Random):
+    n_arrays = rng.randint(0, 3)
+    arrays = [rng.randint(0, 4) for _ in range(n_arrays)]
+    vars = {v: interval(rng) for v in VARS if rng.random() < 0.7}
+    mem = {str(i): interval(rng) for i in range(n_arrays) if rng.random() < 0.8}
+    return {
+        "op": "eval",
+        "expr": expr(rng, rng.randint(0, 3), n_arrays),
+        "vars": vars,
+        "mem": mem,
+        "arrays": arrays,
+    }
+
 def case(rng: random.Random):
     op = rng.choice(OPS)
     a = interval(rng)
