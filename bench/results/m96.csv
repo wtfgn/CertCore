@@ -1,0 +1,4 @@
+depth,labels,cert_bytes,verdict
+0,1,662,reject
+1,2,971,accept
+2,4,1511,accept

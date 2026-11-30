@@ -3,8 +3,8 @@
 module Main (main) where
 
 import CertCore.Ast (Program (..), parseProgram)
-import CertCore.Cert (emitCertificateAt)
-import CertCore.Cfg (analyze, programVars)
+import CertCore.Cert (emitCertificateLabeled)
+import CertCore.Cfg (analyzeLabeled, programVars)
 import CertCore.Json (parseJson)
 import qualified Data.ByteString as BS
 import qualified Data.Text as T
@@ -51,8 +51,8 @@ run astPath certPath depth = do
               let arrays = [0 .. length (programArrays p) - 1]
                   lengths a = fromIntegral (programArrays p !! a)
                   vars = programVars p
-              case analyze lengths vars arrays 100000 p of
+              case analyzeLabeled lengths vars arrays 100000 depth p of
                 Left err -> do
                   TIO.hPutStrLn stderr ("analysis failed: " <> T.pack err)
                   exitFailure
-                Right states -> TIO.writeFile certPath (emitCertificateAt p states depth)
+                Right states -> TIO.writeFile certPath (emitCertificateLabeled p states depth)

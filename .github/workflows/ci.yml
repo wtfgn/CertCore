@@ -336,5 +336,8 @@ jobs:
       - name: Label depth certificate sizes
         run: python bench/run_label_depth.py
 
+      - name: M9.6 label-aware demo
+        run: python bench/run_m96.py
+
       - name: Repair success case
         run: cabal --project-dir=haskell run certcore-repair --offline -- examples/repair-edge.imp examples/repair-edge.ast.json scratch/g2-repair.cert.json

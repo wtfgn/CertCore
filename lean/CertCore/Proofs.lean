@@ -93,11 +93,10 @@ theorem wellFormed_entry_point {Abs : Type} {p : Program} {cert : Certificate Ab
   exact h'.1.1.1.1.2
 
 theorem checkInit_entry {D : CertDomain} {p : Program} {cert : Certificate D.Abs}
-    (h : checkInit D p cert = .ok ()) (hwf : cert.wellFormed p = true) :
+    (h : checkInit D p cert = .ok ()) (_hwf : cert.wellFormed p = true) :
     ∃ a, cert.stateAtEntry D cert.entry.point cert.entry.label = some a ∧
       D.ble (D.initOf p) a = true := by
-  have hlt := wellFormed_entry_label (p := p) (cert := cert) hwf
-  exact checkInitFrom_ok h cert.entry.label (List.mem_range.mpr hlt)
+  exact checkInitFrom_ok h cert.entry.label (by simp)
 
 /-! ## Edge projections -/
 

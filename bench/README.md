@@ -18,6 +18,15 @@ analyzer, which would blur the trust boundary.
 
 Raw CSV is a deliverable and is checked in under `bench/results/`. The plot is
 reproducible from the CSV alone; no notebook state, no manual steps.
+## M9.6 label-aware demo
+
+```console
+$ python bench/run_m96.py
+```
+
+Runs `examples/m96-demo` at depth 0/1/2; depth 0 must reject and depths 1/2
+must accept. Writes `results/m96.csv`.
+
 ## M9.5 label depth
 
 ```console

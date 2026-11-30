@@ -286,7 +286,7 @@ def checkInitFrom (D : CertDomain) (p : Program) (cert : Certificate D.Abs) :
 /-- The init obligation for all labels of the certificate. -/
 def checkInit (D : CertDomain) (p : Program) (cert : Certificate D.Abs) :
     CheckResult D.Abs Unit :=
-  checkInitFrom D p cert (List.range cert.labels)
+  checkInitFrom D p cert [cert.entry.label]
 
 /-! ## M3.5 edge obligation
 

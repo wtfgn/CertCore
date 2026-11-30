@@ -3,6 +3,7 @@
 module CertCore.Cert
   ( emitCertificate
   , emitCertificateAt
+  , emitCertificateLabeled
   , certificateText
   ) where
 
@@ -102,6 +103,14 @@ pointStateJson p label st =
     , ("state", st)
     ]
 
+stateCellJson :: [Text] -> [Int] -> Maybe Abs -> Text
+stateCellJson vars arrays Nothing = jsonObject [("kind", jsonQuote "bot")]
+stateCellJson vars arrays (Just a) = stateJson vars arrays a
+
+pointStateJsonCell :: [Text] -> [Int] -> Integer -> Integer -> Maybe Abs -> Text
+pointStateJsonCell vars arrays p label cell =
+  pointStateJson p label (stateCellJson vars arrays cell)
+
 certificateText :: Program -> M.Map Integer Abs -> Int -> Text
 certificateText p states depth =
   jsonObject
@@ -137,3 +146,34 @@ emitCertificate p states = certificateText p states 0
 
 emitCertificateAt :: Program -> M.Map Integer Abs -> Int -> Text
 emitCertificateAt = certificateText
+
+certificateTextLabeled :: Program -> M.Map (Integer, Int) Abs -> Int -> Text
+certificateTextLabeled p states depth =
+  jsonObject
+    [ ("format", jsonQuote "certcore/1")
+    , ("program_hash", jsonQuote (sha256Hex (TE.encodeUtf8 (renderProgram p))))
+    , ("domain", jsonObject [("kind", jsonQuote "interval")])
+    , ("labels", jsonObject [("kind", jsonQuote "flat"), ("size", jsonInt nLabels), ("scheme", jsonQuote scheme)])
+    , ("entry", pointStateJson entryPoint 0 (stateJson vars arrays entryState))
+    , ("states", jsonArray stateRows)
+    ]
+  where
+    cfg = compileProgram p
+    points = cfgSize cfg
+    halt = toInteger (points - 1)
+    entryPoint = cfgEntry cfg
+    vars = programVars p
+    arrays = [0 .. length (programArrays p) - 1]
+    entryState = M.findWithDefault (initAbs vars arrays) (entryPoint, 0) states
+    nLabels = 2 ^ depth
+    scheme = if depth == 0 then "none" else "branch-history"
+    stateRows =
+      [ pointStateJsonCell vars arrays p' l (M.lookup (p', fromInteger l) states)
+      | p' <- [0 .. toInteger (points - 1)]
+      , l <- [0 .. toInteger (nLabels - 1)]
+      , p' /= halt
+      , p' /= entryPoint || l /= 0
+      ]
+
+emitCertificateLabeled :: Program -> M.Map (Integer, Int) Abs -> Int -> Text
+emitCertificateLabeled = certificateTextLabeled

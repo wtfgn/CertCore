@@ -12,6 +12,7 @@ module CertCore.Cfg
   , outgoing
   , transferEdge
   , analyze
+  , analyzeLabeled
   , programVars
   ) where
 
@@ -160,6 +161,53 @@ analyze lengths vars arrays fuel p =
                         (states', work') = foldl step (states, rest) outs
                      in go (n - 1) states' work'
    in go fuel (M.singleton (cfgEntry cfg) start) [cfgEntry cfg]
+  where
+    outgoingFrom cfg q =
+      case instrAt cfg q of
+        Nothing -> []
+        Just i -> outgoing i q
+
+-- | Label-aware worklist. States are keyed by @(point,label)@; a branch edge
+-- selects the successor label and the map is joined only for the same label.
+-- Missing keys are unreachable labels and are emitted as bot by the certificate
+-- emitter.
+analyzeLabeled ::
+  (Int -> Int) -> [Text] -> [Int] -> Int -> Int -> Program ->
+  Either String (M.Map (Integer, Int) Abs)
+analyzeLabeled lengths vars arrays fuel depth p =
+  let cfg = compileProgram p
+      width = 2 ^ depth
+      start = initAbs vars arrays
+      nextLabel ec l =
+        case ec of
+          EAssume _ True -> (2 * l + 1) `mod` width
+          EAssume _ False -> (2 * l) `mod` width
+          EAtomic _ -> l
+      go n states work
+        | n <= 0 = Left "labeled worklist fuel exhausted"
+        | otherwise =
+            case work of
+              [] -> Right states
+              (q, l) : rest ->
+                case M.lookup (q, l) states of
+                  Nothing -> go n states rest
+                  Just st ->
+                    let step (states', work') edge =
+                          let dst = edgeDst edge
+                              l' = nextLabel (edgeCmd edge) l
+                              key = (dst, l')
+                              new = transferEdge lengths vars arrays (edgeCmd edge) st
+                           in case M.lookup key states' of
+                                Nothing -> (M.insert key new states', work' ++ [key])
+                                Just old ->
+                                  let merged = if dst <= q then widenAbs old new else joinAbs old new
+                                   in if bleAbs vars arrays merged old
+                                        then (states', work')
+                                        else (M.insert key merged states', work' ++ [key])
+                        outs = outgoingFrom cfg q
+                        (states', work') = foldl step (states, rest) outs
+                     in go (n - 1) states' work'
+   in go fuel (M.singleton (cfgEntry cfg, 0) start) [(cfgEntry cfg, 0)]
   where
     outgoingFrom cfg q =
       case instrAt cfg q of
