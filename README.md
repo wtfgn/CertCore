@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M5 complete — G2 passing.** M4 is tagged `m4`. The Haskell analyzer emits, the Lean checker accepts 10/10 G2 programs, one corrupted certificate is rejected, and M5.7 has a 1000-case random differential. |
+| Status | **M6 complete — product combinator.** M5 is tagged `m5`. T6 is proved for `D₁ × D₂`; `Check.lean` is unchanged; the isolated-precision pair test passes. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -40,6 +40,7 @@ $ lake env lean lean/CertCore/Audit.lean    # trusted axiom audit incl. check_so
 | `lean/CertCore/I32.lean` | signed 32-bit integers; checked and wrapping arithmetic | **yes** (M1.1) |
 | `lean/CertCore/Semantics.lean` | syntax, state, `eval`, `compile`, `step`, `run`/`Safe`, `edges`, `CFG.WF`/`compile_wf`, `step_edge`, `Program.WF`/`compileChecked` (M1.2–M1.8), T1/T2 proved (M1.9–M1.10) | **yes** |
 | `lean/CertCore/Domain.lean` | `CertDomain` interface, combinators | **yes** (M2, M6) |
+| `lean/CertCore/Product.lean` | componentwise product `CertDomain`, T6 | **yes** (M6) |
 | `lean/CertCore/Domain/Interval.lean` | interval value type, membership, inclusion/T4a, join/T4b and top (M2.1–M2.5) | **yes** |
 | `lean/CertCore/Domain/IntervalTransfer.lean` | checked endpoint arithmetic (`add`/`sub`), T4c (M2.6) | **yes** |
 | `lean/CertCore/Domain/IntervalArrays.lean` | abstract array state, `lenInterval`, `idxWithin` and its soundness (M2.7) | **yes** |
@@ -95,6 +96,7 @@ and the audit command above.
 - [`docs/M5-review.md`](docs/M5-review.md) — interim M5 review: G2 corpus, repair evidence, CI and differential scope
 - [`docs/M5-G2.md`](docs/M5-G2.md) — G2 corpus, runner, results and coverage limits
 - [`docs/M5-fixes.md`](docs/M5-fixes.md) — fixes applied after the M5 review
+- [`docs/M6.md`](docs/M6.md) — product combinator, T6 and isolated-precision test
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

@@ -1,6 +1,7 @@
 import CertCore.Domain.IntervalInstance
 import CertCore.Proofs
 import CertCore.CertDecode
+import CertCore.Product
 
 /-!
 # `CertCore.Audit` — trusted
@@ -74,6 +75,13 @@ namespace CertCore
 /-! ## M3.7: T5 checker soundness -/
 
 #print axioms check_sound
+
+/-! ## M6.2: T6 product soundness -/
+
+#print axioms Product.product_ble_sound
+#print axioms Product.product_transfer_sound
+#print axioms Product.product_join_sound
+#print axioms Product.productDomain
 
 /-! ## M4.3: T10 decoder soundness -/
 

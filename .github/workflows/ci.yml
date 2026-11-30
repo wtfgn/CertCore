@@ -187,6 +187,10 @@ jobs:
       - name: UTF-8 JSON strings
         run: lake env lean lean/Tests/JsonUtf8.lean
 
+      # Product combinator and isolated-precision test (M6).
+      - name: Product domain
+        run: lake env lean lean/Tests/Product.lean
+
       # End-to-end CLI on the golden pair (M4.5b).
       - name: CLI accepts golden pair
         run: |
