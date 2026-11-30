@@ -95,11 +95,13 @@ analyzer. Canonical means: object keys sorted lexicographically at every level,
 no insignificant whitespace, integers only, `states`-style arrays omitted from
 the AST entirely (the AST has no certificate content).
 
-The checker recomputes the hash from the AST it parsed and compares. A mismatch
-is `Diagnostic.hashMismatch` — a *diagnostic*, not a soundness mechanism: even
-after a collision the checker still validates every obligation against the real
-program. The hash exists so that "wrong certificate for this program" is a
-localised error instead of a baffling edge failure.
+The decoder recomputes the hash from the AST it parsed and compares it before
+returning a certificate. A mismatch is `Diagnostic.hashMismatch` — a
+*diagnostic*, not a soundness mechanism: even after a collision the checker still
+validates every obligation against the real program. The hash exists so that
+"wrong certificate for this program" is a localised error instead of a baffling
+edge failure. `decode_sound`'s `WellFormedCert` includes this binding, not just
+the structural shape.
 
 ## 5. Abstract domains and state encoding
 

@@ -71,6 +71,11 @@ declared array count, and every read variable is assigned somewhere.
 `Program.compileChecked` returns `none` for a program that fails this contract;
 the parser should use it (or the same checks) at the source boundary.
 
+The M4.5a frontend deliberately rejects **empty programs**, **empty blocks** and
+`if` without `else`. There is no point-free `Cmd` constructor yet; inserting a
+synthetic skip changed source point numbering and `program_hash`. A future
+frontend can add the constructor and remove this restriction.
+
 ## Fixtures
 
 | File | Expected |

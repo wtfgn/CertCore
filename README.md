@@ -82,6 +82,8 @@ and the audit command above.
 - [`docs/M1-review.md`](docs/M1-review.md) — interim M1 review, with post-review fixes
 - [`docs/M2-review.md`](docs/M2-review.md) — interim M2 review: the interval domain, its interface gaps, and the decisions behind it
 - [`docs/M3-review.md`](docs/M3-review.md) — interim M3 review: T5 status, checker cost, label and v1 conformance findings
+- [`docs/M4-review.md`](docs/M4-review.md) — interim M4 review: wire/decoder/T10, parser points, labels and CLI contract
+- [`docs/M4-fixes.md`](docs/M4-fixes.md) — M4 review fixes: hash binding, UTF-8, parser points and CLI exit paths
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally
@@ -121,6 +123,7 @@ $ lake env lean lean/Tests/CertDecode.lean         # total certificate decoder (
 $ lake env lean lean/Tests/CertRoundTrip.lean      # canonical wire round-trip (M4.4)
 $ lake env lean lean/Tests/ImpParser.lean          # .imp frontend parser (M4.5a)
 $ lake env lean lean/Tests/AstJson.lean            # canonical AST JSON/SHA-256 (M4.5a)
+$ lake env lean lean/Tests/JsonUtf8.lean            # UTF-8/unicode JSON strings (M4 fix)
 $ grep -rnE '\bsorry\b' lean --include='*.lean'  # must print nothing
 $ lake env lean lean/CertCore/Audit.lean         # trusted footprint incl. check_sound; CI fails on Classical.choice/sorryAx
 ```

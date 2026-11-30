@@ -57,6 +57,52 @@ def renderFuel : Nat → JValue → String
 def render (j : JValue) : String :=
   renderFuel 100000 j
 
+/-- Choice-free JSON rendering to UTF-8 bytes, used for `program_hash`. -/
+def bytesOfNat (n : Nat) : List UInt8 := (Nat.repr n).toUTF8.toList
+
+def bytesOfInt (n : Int) : List UInt8 := (Int.repr n).toUTF8.toList
+
+def escapeBytes : List UInt8 -> List UInt8
+  | [] => []
+  | b :: bs =>
+      (if b = 34 then [92, 34]
+       else if b = 92 then [92, 92]
+       else if b = 10 then [92, 110]
+       else if b = 13 then [92, 114]
+       else if b = 9 then [92, 116]
+       else [b]) ++ escapeBytes bs
+
+def quoteBytes (s : String) : List UInt8 :=
+  [34] ++ escapeBytes s.toUTF8.toList ++ [34]
+
+mutual
+
+def renderBytesFuel : Nat -> JValue -> List UInt8
+  | 0, _ => []
+  | _fuel + 1, .null => [110, 117, 108, 108]
+  | _fuel + 1, .bool b => if b then [116, 114, 117, 101] else [102, 97, 108, 115, 101]
+  | _fuel + 1, .int n => bytesOfInt n
+  | _fuel + 1, .string s => quoteBytes s
+  | fuel + 1, .array xs =>
+      [91] ++ renderBytesList fuel xs ++ [93]
+  | fuel + 1, .object fields =>
+      [123] ++ renderBytesFields fuel fields ++ [125]
+
+def renderBytesList (fuel : Nat) : List JValue -> List UInt8
+  | [] => []
+  | [x] => renderBytesFuel fuel x
+  | x :: y :: xs => renderBytesFuel fuel x ++ [44] ++ renderBytesList fuel (y :: xs)
+
+def renderBytesFields (fuel : Nat) : List (Prod String JValue) -> List UInt8
+  | [] => []
+  | [(k, v)] => quoteBytes k ++ [58] ++ renderBytesFuel fuel v
+  | (k, v) :: rest =>
+      quoteBytes k ++ [58] ++ renderBytesFuel fuel v ++ [44] ++
+        renderBytesFields fuel rest
+
+end
+
+def renderBytes (j : JValue) : List UInt8 := renderBytesFuel 100000 j
 /-! ## Total JSON parser over UTF-8 bytes (M4.2) -/
 
 /-- Skip JSON whitespace. -/
@@ -96,29 +142,91 @@ def parseNumber : List UInt8 → Option (Int × List UInt8)
       | some (n, rest') => some (Int.ofNat n, rest')
       | none => none
 
-/-- Parse the body of a JSON string, after the opening quote. Raw non-ASCII
-bytes are rejected; accepted escape bytes become their ASCII characters. -/
-def parseStringGo : List UInt8 → List Char → Option (String × List UInt8)
-  | [], _ => none
-  | 34 :: rest, acc => some (String.ofList acc.reverse, rest)
-  | 92 :: esc :: rest, acc =>
-      match esc with
-      | 34 => parseStringGo rest ('"' :: acc)
-      | 92 => parseStringGo rest ('\\' :: acc)
-      | 47 => parseStringGo rest ('/' :: acc)
-      | 98 => parseStringGo rest ('\x08' :: acc)
-      | 102 => parseStringGo rest ('\x0c' :: acc)
-      | 110 => parseStringGo rest ('\n' :: acc)
-      | 114 => parseStringGo rest ('\r' :: acc)
-      | 116 => parseStringGo rest ('\t' :: acc)
-      | _ => none
-  | 92 :: [], _ => none
-  | c :: rest, acc =>
-      if c.toNat < 32 ∨ c.toNat ≥ 128 then none
-      else parseStringGo rest (Char.ofNat c.toNat :: acc)
+def isCont (b : UInt8) : Bool := decide (128 <= b.toNat ∧ b.toNat <= 191)
 
-def parseString : List UInt8 → Option (String × List UInt8)
-  | 34 :: rest => parseStringGo rest []
+def hexVal (b : UInt8) : Option Nat :=
+  if 48 <= b.toNat ∧ b.toNat <= 57 then some (b.toNat - 48)
+  else if 65 <= b.toNat ∧ b.toNat <= 70 then some (b.toNat - 55)
+  else if 97 <= b.toNat ∧ b.toNat <= 102 then some (b.toNat - 87)
+  else none
+
+def parseHex4 : List UInt8 -> Option (Nat × List UInt8)
+  | a :: b :: c :: d :: rest =>
+      match hexVal a, hexVal b, hexVal c, hexVal d with
+      | some x, some y, some z, some w =>
+          some (x * 4096 + y * 256 + z * 16 + w, rest)
+      | _, _, _, _ => none
+  | _ => none
+
+def validCode (n : Nat) : Bool :=
+  n <= 1114111 ∧ ¬ (55296 <= n ∧ n <= 57343)
+
+def decodeUtf8At : List UInt8 -> Option (Char × List UInt8)
+  | b0 :: b1 :: rest =>
+      if 194 <= b0.toNat ∧ b0.toNat <= 223 ∧ isCont b1 then
+        some (Char.ofNat ((b0.toNat - 192) * 64 + (b1.toNat - 128)), rest)
+      else
+        match rest with
+        | b2 :: rest2 =>
+            if 224 <= b0.toNat ∧ b0.toNat <= 239 ∧ isCont b1 ∧ isCont b2 then
+              let n := (b0.toNat - 224) * 4096 + (b1.toNat - 128) * 64 + (b2.toNat - 128)
+              if 2048 <= n ∧ validCode n then some (Char.ofNat n, rest2) else none
+            else
+              match rest2 with
+              | b3 :: rest3 =>
+                  if 240 <= b0.toNat ∧ b0.toNat <= 244 ∧ isCont b1 ∧ isCont b2 ∧ isCont b3 then
+                    let n := (b0.toNat - 240) * 262144 + (b1.toNat - 128) * 4096 +
+                      (b2.toNat - 128) * 64 + (b3.toNat - 128)
+                    if 65536 <= n ∧ validCode n then some (Char.ofNat n, rest3) else none
+                  else none
+              | [] => none
+        | [] => none
+  | _ => none
+
+def parseStringGo : Nat -> List UInt8 -> List Char -> Option (String × List UInt8)
+  | 0, _, _ => none
+  | _fuel + 1, [], _ => none
+  | _fuel + 1, 34 :: rest, acc => some (String.ofList acc.reverse, rest)
+  | fuel + 1, 92 :: 117 :: rest, acc =>
+      match parseHex4 rest with
+      | some (n, rest') =>
+          if 55296 ≤ n ∧ n ≤ 56319 then
+            match rest' with
+            | 92 :: 117 :: rest2 =>
+                match parseHex4 rest2 with
+                | some (m, rest3) =>
+                    if 56320 ≤ m ∧ m ≤ 57343 then
+                      let cp := 65536 + (n - 55296) * 1024 + (m - 56320)
+                      parseStringGo fuel rest3 (Char.ofNat cp :: acc)
+                    else none
+                | none => none
+            | _ => none
+          else if validCode n then
+            parseStringGo fuel rest' (Char.ofNat n :: acc)
+          else none
+      | none => none
+  | fuel + 1, 92 :: esc :: rest, acc =>
+      match esc with
+      | 34 => parseStringGo fuel rest ('"' :: acc)
+      | 92 => parseStringGo fuel rest ('\\' :: acc)
+      | 47 => parseStringGo fuel rest ('/' :: acc)
+      | 98 => parseStringGo fuel rest ('\x08' :: acc)
+      | 102 => parseStringGo fuel rest ('\x0c' :: acc)
+      | 110 => parseStringGo fuel rest ('\n' :: acc)
+      | 114 => parseStringGo fuel rest ('\r' :: acc)
+      | 116 => parseStringGo fuel rest ('\t' :: acc)
+      | _ => none
+  | _fuel + 1, 92 :: [], _ => none
+  | fuel + 1, c :: rest, acc =>
+      if c.toNat < 32 then none
+      else if c.toNat < 128 then parseStringGo fuel rest (Char.ofNat c.toNat :: acc)
+      else
+        match decodeUtf8At (c :: rest) with
+        | some (ch, rest') => parseStringGo fuel rest' (ch :: acc)
+        | none => none
+
+def parseString (fuel : Nat) : List UInt8 -> Option (String × List UInt8)
+  | 34 :: rest => parseStringGo fuel rest []
   | _ => none
 
 mutual
@@ -133,7 +241,7 @@ def parseValue : Nat → List UInt8 → Option (JValue × List UInt8)
       | 116 :: 114 :: 117 :: 101 :: rest => some (.bool true, rest)
       | 102 :: 97 :: 108 :: 115 :: 101 :: rest => some (.bool false, rest)
       | 34 :: _ =>
-          match parseString cs with
+          match parseString n cs with
           | some (s, rest) => some (.string s, rest)
           | none => none
       | 91 :: rest => parseArray n rest
@@ -179,7 +287,7 @@ def parseObjectFields : Nat → List UInt8 → Option (List (String × JValue) �
       match cs with
       | 125 :: rest => some ([], rest)
       | _ =>
-          match parseString cs with
+          match parseString n cs with
           | none => none
           | some (k, rest) =>
               let rest := skipWs rest

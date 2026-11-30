@@ -1,4 +1,5 @@
 import CertCore.CertJson
+import CertCore.AstJson
 import CertCore.Check
 
 /-!
@@ -350,42 +351,54 @@ def decodeValue (p : Program) (j : JValue) : Result (Certificate Interval.Abs) :
                                 | _, _ => bad "missing entry/states"
                     | _, _ => bad "missing domain/labels"
             else bad "unsupported certificate format"
-/-- The parsing/validation core. It already checks the format fields; the public
-`decode` adds a final shape gate so T10 can be a short wrapper proof. -/
+def WellFormedCert (p : Program) (c : Certificate Interval.Abs) : Prop :=
+  c.wellFormed p = true ∧ strEq c.programHash (AstJson.programHash p) = true
+
+/-- The parsing/validation core; `decode` adds the hash and shape gates. -/
 def decodeCore (p : Program) (s : String) : Result (Certificate Interval.Abs) :=
   match JValue.parse s with
   | none => bad "malformed JSON"
   | some j => decodeValue p j
 
+def finish (p : Program) (c : Certificate Interval.Abs) :
+    Result (Certificate Interval.Abs) :=
+  if strEq c.programHash (AstJson.programHash p) then
+    if c.wellFormed p then .ok c else bad "decoded certificate shape"
+  else
+    .error (Diagnostic.hashMismatch "program_hash does not match the program")
+
 /-- Decode certificate bytes. Any parse or validation failure is a typed
-`Diagnostic`; this function is total. The final `wellFormed` gate also makes the
-decoder's output acceptable to the M3 checker. -/
+`Diagnostic`; this function is total. The final gates bind the hash to the
+program and make the output acceptable to the M3 checker. -/
 def decode (p : Program) (s : String) : Result (Certificate Interval.Abs) :=
   match decodeCore p s with
   | .error e => .error e
-  | .ok c => if c.wellFormed p then .ok c else bad "decoded certificate shape"
+  | .ok c => finish p c
 
-/-- T10: decoder soundness. A successful decode yields a certificate whose M3
-structural predicate holds. -/
+/-- T10: decoder soundness. A successful decode yields a structurally well-formed
+certificate bound to the program hash. -/
 theorem decode_sound (p : Program) (s : String) (c : Certificate Interval.Abs)
-    (h : decode p s = .ok c) : c.wellFormed p = true := by
+    (h : decode p s = .ok c) : WellFormedCert p c := by
   unfold decode at h
   cases hcore : decodeCore p s with
   | error e =>
       rw [hcore] at h
       cases h
   | ok c' =>
-      rw [hcore] at h
-      change (if c'.wellFormed p then Except.ok c'
-        else bad "decoded certificate shape") = Except.ok c at h
-      by_cases hwf : c'.wellFormed p = true
-      · rw [ite_eq_left hwf] at h
+      simp only [hcore] at h
+      unfold finish at h
+      by_cases hhash : strEq c'.programHash (AstJson.programHash p) = true
+      case pos =>
+        rw [ite_eq_left hhash] at h
+        by_cases hwf : c'.wellFormed p = true
+        case pos =>
+          rw [ite_eq_left hwf] at h
+          cases h
+          exact And.intro hwf hhash
+        case neg =>
+          rw [ite_eq_right hwf] at h
+          unfold bad at h
+          cases h
+      case neg =>
+        rw [ite_eq_right hhash] at h
         cases h
-        exact hwf
-      · rw [ite_eq_right hwf] at h
-        unfold bad at h
-        cases h
-
-end CertDecode
-
-end CertCore

@@ -18,7 +18,7 @@ already fixed.
 | Interval transfer and instance | `Domain/IntervalTransfer.lean`, `Domain/IntervalArrays.lean`, `Domain/IntervalInstance.lean` (M2.6–M2.8, F1/F3/F6) | The **single** trusted transfer (`evalExprAbsOn`/`assignAbsOn`), the support-restricted instance (`bleAbs`/`joinAbs`/`transferAbs`), the checker interface (`entails`, `initOf`, `P_step`), guard refinement, and the array helpers (`lenInterval`, `idxWithin`). |
 | Certificate type + decoder | `Cert.lean` (M3.1 type; M4 decoder) | Holds the untrusted analyzer's states; the decoder must be total. |
 | JSON AST + encoder | `Json.lean`, `CertJson.lean` (M4.1) | Canonical bytes for tests and the decoder; the encoder is not a trust boundary for accepted verdicts. |
-| Total decoder | `CertDecode.lean` (M4.2) | Parses and validates untrusted certificate bytes; every failure is a typed diagnostic. |
+| Total decoder | `CertDecode.lean` (M4.2/M4 fixes) | Parses and validates untrusted certificate bytes, binds `program_hash` to the canonical AST hash, and returns a typed diagnostic on every failure. |
 | SHA-256 + AST JSON | `Sha256.lean`, `AstJson.lean` (M4.5a) | Totally computes `program_hash` over the documented canonical AST JSON. Collision resistance is a mismatch detector, not a soundness assumption. |
 | CLI | `Cli.lean` (M4.5b) | Parses `.imp`, decodes/binds the certificate, checks the hash and invokes the verified checker; exit codes 0/1/2. |
 | Checker + generic soundness proof | `Check.lean`, `Proofs.lean` (M3) | Produces the verdict and proves T5. |

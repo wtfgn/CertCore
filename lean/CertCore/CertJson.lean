@@ -106,20 +106,35 @@ def statesJson (p : Program) (c : Certificate Interval.Abs) : JValue :=
         | none => none
         | some st => some (pointStateJson p { point := pt, label := l, state := st })))
 
-def labelsJson (c : Certificate Interval.Abs) : JValue :=
-  .object [("kind", .string "flat"), ("size", intJson c.labels),
-    ("scheme", .string (if c.labels = 1 then "none" else "branch-history"))]
+def labelsJson (_c : Certificate Interval.Abs) : JValue :=
+  .object [("kind", .string "flat"), ("size", intJson 1), ("scheme", .string "none")]
 
-/-- Encode a certificate. The program supplies the variable and array names; the
-certificate supplies `programHash` (set by the M4.2 decoder/CLI). -/
+def isLowerHex (c : UInt8) : Bool :=
+  decide (48 ≤ c.toNat ∧ c.toNat ≤ 57) ||
+  decide (97 ≤ c.toNat ∧ c.toNat ≤ 102)
+
+def isHash64 (s : String) : Bool :=
+  s.toUTF8.toList.length == 64 &&
+    s.toUTF8.toList.all isLowerHex
+
+/-- Checked encoder: only the M4 flat-label scheme with a 64-character lowercase
+hex hash is representable. -/
+def encode? (p : Program) (c : Certificate Interval.Abs) : Option JValue :=
+  if c.labels = 1 ∧ isHash64 c.programHash then
+    some <| .object
+      [ ("format", .string "certcore/1"),
+        ("program_hash", .string c.programHash),
+        ("domain", .object [("kind", .string "interval")]),
+        ("labels", labelsJson c),
+        ("entry", pointStateJson p c.entry),
+        ("states", statesJson p c) ]
+  else
+    none
+
+/-- Unchecked compatibility wrapper. Invalid label schemes or hashes render as
+JSON null; they are never emitted as a seemingly valid certificate. -/
 def encode (p : Program) (c : Certificate Interval.Abs) : JValue :=
-  .object
-    [ ("format", .string "certcore/1"),
-      ("program_hash", .string c.programHash),
-      ("domain", .object [("kind", .string "interval")]),
-      ("labels", labelsJson c),
-      ("entry", pointStateJson p c.entry),
-      ("states", statesJson p c) ]
+  (encode? p c).getD .null
 
 end CertJson
 

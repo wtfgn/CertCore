@@ -332,7 +332,7 @@ def parseStmt : Nat → List Token → List (String × Arr × Nat) → P (Cmd ×
                               match parseBlock n rest5 arrays with
                               | .error e => .error e
                               | .ok (e, rest6) => .ok (.ite 0 b t e, rest6)
-                          | _ => .ok (.ite 0 b t (.skip 0), rest4)
+                          | _ => .error "if requires an else block"
       | .ident "while" :: rest =>
           match expectSym rest "(" with
           | .error e => .error e
@@ -399,7 +399,7 @@ def parseBlock : Nat → List Token → List (String × Arr × Nat) → P (Cmd �
       | .sym "{" :: rest =>
           match parseStmts n rest arrays with
           | .error e => .error e
-          | .ok ([], rest') => .ok (.skip 0, rest')
+          | .ok ([], _rest') => .error "empty block is not supported"
           | .ok (c :: cs, rest') => .ok (chain c cs, rest')
       | _ => .error "expected {"
 
@@ -476,11 +476,11 @@ def parse (src : String) : P Program :=
           | .ok (cmds, rest') =>
               match rest' with
               | .eof :: _ =>
-                  let body := match cmds with
-                    | [] => .skip 0
-                    | c :: cs => chain c cs
-                  let (body', _) := numberCmd body 0
-                  .ok { body := body', arrays := (arrays.map (fun p => p.2.2)).toArray }
+                  match cmds with
+                  | [] => .error "empty program is not supported"
+                  | c :: cs =>
+                      let (body', _) := numberCmd (chain c cs) 0
+                      .ok { body := body', arrays := (arrays.map (fun p => p.2.2)).toArray }
               | _ => .error "unexpected tokens after program"
 
 end ImpParser

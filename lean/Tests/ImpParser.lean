@@ -86,3 +86,13 @@ def ifSrc : String :=
   | .error _ => true
   | .ok _ => false)
 
+
+#guard (match ImpParser.parse "x := 0; if (x < 3) { y := 1; }" with
+  | .error _ => true
+  | .ok _ => false)
+#guard (match ImpParser.parse "while (x < 3) { }" with
+  | .error _ => true
+  | .ok _ => false)
+#guard (match ImpParser.parse "" with
+  | .error _ => true
+  | .ok _ => false)

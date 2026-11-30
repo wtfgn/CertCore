@@ -1,3 +1,4 @@
+import CertCore.AstJson
 import CertCore.CertDecode
 import CertCore.CertJson
 import CertCore.Domain.IntervalInstance
@@ -27,8 +28,7 @@ def st (n : Int) : Interval.Abs :=
   { vars := fun v => if v = "x" then Interval.toInterval (c n) else Interval.top,
     mem := fun _ => Interval.top }
 
-def hash : String :=
-  "0000000000000000000000000000000000000000000000000000000000000000"
+def hash : String := AstJson.programHash p
 
 def cert : Certificate D.Abs :=
   { Certificate.ofSparse 1 3
@@ -80,3 +80,6 @@ def rejected (s : String) : Bool :=
 #guard rejected (encoded.replace
   "[{\"point\":1,\"label\":0,\"state\":{\"kind\":\"itv\",\"vars\":{\"x\":{\"lo\":1,\"hi\":1}}}}]"
   "[{\"point\":0,\"label\":0,\"state\":{\"kind\":\"itv\",\"vars\":{}}}]")
+
+-- A well-formed but wrong 64-character hash must be rejected by decoding.
+#guard rejected (encoded.replace hash (String.ofList (List.replicate 64 '0')))

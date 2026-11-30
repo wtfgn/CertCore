@@ -31,38 +31,49 @@ def diagnosticText {Abs : Type} (d : Diagnostic Abs) : String :=
   let detail := if d.detail = "" then "" else s!" detail={d.detail}"
   s!"{kindName d.kind}{point}{label}{detail}"
 
+def readFile? (path : String) : IO (Except String String) :=
+  try
+    let s ← IO.FS.readFile path
+    pure (.ok s)
+  catch e =>
+    pure (.error (toString e))
+
 def runCheck (progPath certPath : String) : IO UInt32 := do
-  let src ← IO.FS.readFile progPath
-  match ImpParser.parse src with
+  match ← readFile? progPath with
   | .error e =>
-      IO.println s!"malformed program: {e}"
+      IO.println s!"malformed program: cannot read file: {e}"
       return 2
-  | .ok p =>
-      if !p.checkWF then
-        IO.println "malformed program: failed Program.checkWF"
-        return 2
-      else
-        let certSrc ← IO.FS.readFile certPath
-        match CertDecode.decode p certSrc with
-        | .error d =>
-            IO.println s!"malformed certificate: {diagnosticText d}"
+  | .ok src =>
+      match ImpParser.parse src with
+      | .error e =>
+          IO.println s!"malformed program: {e}"
+          return 2
+      | .ok p =>
+          if !p.checkWF then
+            IO.println "malformed program: failed Program.checkWF"
             return 2
-        | .ok c =>
-            if c.programHash ≠ AstJson.programHash p then
-              IO.println "reject: hashMismatch (certificate program_hash does not match the program)"
-              return 2
-            else
-              let D : CertDomain :=
-                intervalDomain (fun a => p.arrays.getD a 0)
-                  (CertJson.programVars p) (List.range p.arrays.size)
-              let c' : Certificate D.Abs := c
-              match check D p c' with
-              | .ok () =>
-                  IO.println "accept"
-                  return 0
-              | .error d =>
-                  IO.println s!"reject: {diagnosticText d}"
-                  return 1
+          else
+            match ← readFile? certPath with
+            | .error e =>
+                IO.println s!"malformed certificate: cannot read file: {e}"
+                return 2
+            | .ok certSrc =>
+                match CertDecode.decode p certSrc with
+                | .error d =>
+                    IO.println s!"malformed certificate: {diagnosticText d}"
+                    return 2
+                | .ok c =>
+                    let D : CertDomain :=
+                      intervalDomain (fun a => p.arrays.getD a 0)
+                        (CertJson.programVars p) (List.range p.arrays.size)
+                    let c' : Certificate D.Abs := c
+                    match check D p c' with
+                    | .ok () =>
+                        IO.println "accept"
+                        return 0
+                    | .error d =>
+                        IO.println s!"reject: {diagnosticText d}"
+                        return 1
 
 end CertCore
 

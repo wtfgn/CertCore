@@ -77,7 +77,7 @@ def programJson (p : Program) : JValue :=
     ("body", cmdJson p.body)]
 
 def programHash (p : Program) : String :=
-  Sha256.ofString (JValue.render (programJson p))
+  Sha256.hex (JValue.renderBytes (programJson p))
 
 end AstJson
 

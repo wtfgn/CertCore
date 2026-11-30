@@ -71,3 +71,10 @@ def memCert : Certificate DArr.Abs :=
 
 #guard (JValue.render (CertJson.encode pArr memCert)).contains
   "\"mem\":{\"0\":{\"lo\":10,\"hi\":20}}"
+/-- The checked encoder rejects non-flat labels and malformed hashes. -/
+def badLabels : Certificate D.Abs := { cert with labels := 2 }
+def badHash : Certificate D.Abs := { cert with programHash := "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz" }
+
+#guard (CertJson.encode? p badLabels).isNone
+#guard (CertJson.encode? p badHash).isNone
+#guard JValue.render (CertJson.encode p badLabels) = "null"

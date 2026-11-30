@@ -18,7 +18,7 @@ Status values: `todo` · `in-progress` · `proved` · `post-month`.
 | **T7** | `reduce_sound : γ (ρ (a,b)) ⊆ γ a ∩ γ b` and `reduce_idem : ρ ∘ ρ = ρ` | Reduced product; **post-month** | **High** | post-month | M8 | `Domain/Reduce.lean` |
 | **T8** | `encode_accepts : IsPostFixpoint p I → InvariantEntailsSafety p I → check D p (encode p I) = .ok` | Usability / two-sidedness of the contract | Medium | todo | M3/M4 | `Cert.lean` |
 | **T9** | `label_sim : step# (s,κ) = some (s',κ') → step s = some s'` (+ converse, errors preserved) | **Path sensitivity as a product** | Medium | todo | M9.3 | `Semantics.lean` |
-| **T10** | `decode_sound : decode p s = .ok c → c.wellFormed p = true` (malformed input ⇒ `Diagnostic.malformed`, never a crash) | R4 / adversarial input | Low–Medium | **proved (M4.3)** | M4.3 | `CertDecode.lean` |
+| **T10** | `decode_sound : decode p s = .ok c → WellFormedCert p c` where `WellFormedCert` = M3 structure **and** `program_hash` binding; malformed input ⇒ diagnostic, never a crash | R4 / adversarial input | Low–Medium | **proved (M4.3; hash-bound M4 fix)** | M4.3 | `CertDecode.lean` |
 
 ## Notes on the contract
 

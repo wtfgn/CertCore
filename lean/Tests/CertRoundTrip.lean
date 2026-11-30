@@ -1,3 +1,4 @@
+import CertCore.AstJson
 import CertCore.CertDecode
 import CertCore.CertJson
 import CertCore.Domain.IntervalInstance
@@ -29,8 +30,7 @@ def st (n : Int) : Interval.Abs :=
   { vars := fun v => if v = "x" then Interval.toInterval (c n) else Interval.top,
     mem := fun _ => Interval.top }
 
-def hash : String :=
-  "0000000000000000000000000000000000000000000000000000000000000000"
+def hash : String := AstJson.programHash p
 
 def cert : Certificate D.Abs :=
   { Certificate.ofSparse 1 3
@@ -70,7 +70,7 @@ def memAbs : Interval.Abs :=
 def memCert : Certificate DArr.Abs :=
   { Certificate.ofSparse 1 2
       { point := 0, label := 0, state := some memAbs } [] with
-    programHash := hash }
+    programHash := AstJson.programHash pArr }
 
 def roundTripArr (cert : Certificate DArr.Abs) : Bool :=
   match CertDecode.decode pArr (JValue.render (CertJson.encode pArr cert)) with

@@ -58,15 +58,16 @@ fixed:
   reject a valid invariant. See [`NONGOALS.md`](NONGOALS.md).
 - Certificates of unsafety are out of scope: the protocol proves safety
   properties, it does not produce counterexample certificates.
-- **M4 string parsing is ASCII-only.** The total parser works on UTF-8 bytes to
-  keep T10 choice-free, but currently rejects non-ASCII bytes inside JSON
-  strings. Certificate variable names and the program hash are ASCII; full
-  Unicode string decoding is deferred. This is a decoding limitation, not a
-  crash.
 - **M3 is flat-label only.** `Certificate.wellFormed` requires `labels = 1`;
   multi-label and branch-history certificates are rejected as malformed until
   M9.3 adds the trusted label update. This is a deliberate M3 limitation, not a
-  soundness gap: T5 is stated for the unlabelled semantics.
+  soundness gap: T5 is stated for the unlabelled semantics. The M4 encoder uses
+  `encode?` to reject non-flat labels rather than emitting branch-history bytes
+  the decoder would reject.
+- **M4.5a parser rejects point-free syntax.** Empty programs, empty blocks and
+  `if` without `else` are rejected until the AST has a point-free empty command.
+  Synthetic skip points were removed because they changed source point numbering
+  and `program_hash`.
 - Label partitions are restricted to the finite schemes fixed by the trusted
   semantics; user-supplied partition functions are not accepted (see
   [`certificate-v1.md`](certificate-v1.md), "Open items").

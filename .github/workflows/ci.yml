@@ -169,12 +169,45 @@ jobs:
       - name: AST JSON and program hash
         run: lake env lean lean/Tests/AstJson.lean
 
+      # UTF-8 and \u JSON string decoding (M4 fix).
+      - name: UTF-8 JSON strings
+        run: lake env lean lean/Tests/JsonUtf8.lean
+
       # End-to-end CLI on the golden pair (M4.5b).
       - name: CLI accepts golden pair
         run: |
           out=$(lake exe certcore check examples/golden.imp examples/golden.cert.json)
           echo "$out"
           test "$out" = "accept"
+
+      - name: CLI rejects edge violation
+        run: |
+          set +e
+          lake exe certcore check examples/golden.imp examples/golden-bad-edge.cert.json
+          code=$?
+          set -e
+          test "$code" -eq 1
+
+      - name: CLI rejects hash mismatch
+        run: |
+          set +e
+          lake exe certcore check examples/golden.imp examples/golden-bad-hash.cert.json
+          code=$?
+          set -e
+          test "$code" -eq 2
+
+      - name: CLI reports malformed program and file
+        run: |
+          set +e
+          lake exe certcore check examples/golden-bad.imp examples/golden.cert.json
+          code=$?
+          set -e
+          test "$code" -eq 2
+          set +e
+          lake exe certcore check examples/does-not-exist.imp examples/golden.cert.json
+          code=$?
+          set -e
+          test "$code" -eq 2
 
       # Roadmap §2 rule 5: main never carries an undocumented unproved goal.
       # Word-boundary match so `sorryAx` in prose does not trip it.
