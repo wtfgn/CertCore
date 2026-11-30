@@ -169,6 +169,13 @@ jobs:
       - name: AST JSON and program hash
         run: lake env lean lean/Tests/AstJson.lean
 
+      # Frontend AST emitter exact bytes/hash (M5.0).
+      - name: AST emitter exact bytes
+        run: |
+          lake exe certcore ast examples/golden.imp > golden.ast.json
+          cmp golden.ast.json examples/golden.ast.json
+          test "$(lake exe certcore hash examples/golden.imp)" = "facbbeada6507313585570694208ab2bce4bc710b429bfde27509a4df3d98c47"
+
       # UTF-8 and \u JSON string decoding (M4 fix).
       - name: UTF-8 JSON strings
         run: lake env lean lean/Tests/JsonUtf8.lean
@@ -230,4 +237,37 @@ jobs:
             exit 1
           fi
 
-  # haskell job: added in M5, once the stack/cabal decision is made.
+  # M5.0: cabal-based untrusted analyzer scaffold.
+
+  haskell:
+    name: Haskell schema/hash gate (M5.0)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: haskell
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: '9.10.3'
+          cabal-version: '3.12.1.0'
+
+      - name: Build analyzer scaffold
+        run: |
+          cabal update
+          cabal build all
+
+      - name: SHA-256 self-test
+        run: cabal run certcore-ast-check -- --selftest
+
+      - name: Golden AST schema and hash
+        run: cabal run certcore-ast-check -- ../examples/golden.ast.json facbbeada6507313585570694208ab2bce4bc710b429bfde27509a4df3d98c47
+
+      - name: Reject malformed AST
+        run: |
+          set +e
+          cabal run certcore-ast-check -- ../examples/golden-bad.ast.json facbbeada6507313585570694208ab2bce4bc710b429bfde27509a4df3d98c47
+          code=$?
+          set -e
+          test "$code" -eq 1

@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M4 complete — certificate wire format.** M3 is merged and tagged `m3`. M4.1–M4.5 add the canonical encoder, total decoder/T10, wire round-trip, `.imp` parser, canonical AST hash and the `certcore check` CLI. M5 is next. |
+| Status | **M5.0 complete — Haskell protocol scaffold.** M4 is merged and tagged `m4`. `certcore ast` emits the canonical AST, and the untrusted Haskell project now validates that schema and computes the same `program_hash`. M5.1 is next. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -54,7 +54,7 @@ $ lake env lean lean/CertCore/Audit.lean    # trusted axiom audit incl. check_so
 | `lean/CertCore/Sha256.lean`, `AstJson.lean` | canonical AST JSON + `program_hash` (M4.5a) | **yes** |
 | `lean/CertCore/Cli.lean` | `certcore check` CLI (M4.5b) | **yes** |
 | `lean/CertCore/Audit.lean` | `#print axioms` for the trusted lemmas including `check_sound`; CI fails on `Classical.choice`/`sorryAx` | **yes** |
-| `haskell/` | fixpoint engine, widening, certificate emitter | no (M5) |
+| `haskell/` | M5.0 JSON/schema/SHA scaffold; fixpoint engine and emitter follow | no (M5) |
 | `examples/` | `.imp` benchmark programs | no (M1.11, M10.1) |
 | `bench/` | harness, mutation fuzzer, plotting | no (M10) |
 | `docs/` | plan, roadmap, theorems, TCB, format | — |
@@ -84,6 +84,7 @@ and the audit command above.
 - [`docs/M3-review.md`](docs/M3-review.md) — interim M3 review: T5 status, checker cost, label and v1 conformance findings
 - [`docs/M4-review.md`](docs/M4-review.md) — interim M4 review: wire/decoder/T10, parser points, labels and CLI contract
 - [`docs/M4-fixes.md`](docs/M4-fixes.md) — M4 review fixes: hash binding, UTF-8, parser points and CLI exit paths
+- [`docs/M5.0.md`](docs/M5.0.md) — frontend AST emitter and Haskell schema/hash scaffold
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally
@@ -124,6 +125,9 @@ $ lake env lean lean/Tests/CertRoundTrip.lean      # canonical wire round-trip (
 $ lake env lean lean/Tests/ImpParser.lean          # .imp frontend parser (M4.5a)
 $ lake env lean lean/Tests/AstJson.lean            # canonical AST JSON/SHA-256 (M4.5a)
 $ lake env lean lean/Tests/JsonUtf8.lean            # UTF-8/unicode JSON strings (M4 fix)
+$ lake exe certcore ast examples/golden.imp > /tmp/golden.ast.json
+$ lake exe certcore hash examples/golden.imp
+$ cd haskell && cabal run certcore-ast-check -- ../examples/golden.ast.json facbbeada6507313585570694208ab2bce4bc710b429bfde27509a4df3d98c47
 $ grep -rnE '\bsorry\b' lean --include='*.lean'  # must print nothing
 $ lake env lean lean/CertCore/Audit.lean         # trusted footprint incl. check_sound; CI fails on Classical.choice/sorryAx
 ```

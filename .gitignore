@@ -4,6 +4,7 @@ lake-packages/
 
 # Haskell build output (M5)
 dist-newstyle/
+.cabal/
 .stack-work/
 *.hi
 *.o

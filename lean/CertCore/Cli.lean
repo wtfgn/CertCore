@@ -75,11 +75,54 @@ def runCheck (progPath certPath : String) : IO UInt32 := do
                         IO.println s!"reject: {diagnosticText d}"
                         return 1
 
+
+/-- `certcore ast <program.imp>`: emit the canonical AST JSON bytes. -/
+def runAst (progPath : String) : IO UInt32 := do
+  match ← readFile? progPath with
+  | .error e =>
+      IO.println s!"malformed program: cannot read file: {e}"
+      return 2
+  | .ok src =>
+      match ImpParser.parse src with
+      | .error e =>
+          IO.println s!"malformed program: {e}"
+          return 2
+      | .ok p =>
+          if !p.checkWF then
+            IO.println "malformed program: failed Program.checkWF"
+            return 2
+          else
+            let bytes := JValue.renderBytes (AstJson.programJson p)
+            let out ← IO.getStdout
+            out.write (ByteArray.mk bytes.toArray)
+            return 0
+
+/-- `certcore hash <program.imp>`: print the canonical program hash. -/
+def runHash (progPath : String) : IO UInt32 := do
+  match ← readFile? progPath with
+  | .error e =>
+      IO.println s!"malformed program: cannot read file: {e}"
+      return 2
+  | .ok src =>
+      match ImpParser.parse src with
+      | .error e =>
+          IO.println s!"malformed program: {e}"
+          return 2
+      | .ok p =>
+          if !p.checkWF then
+            IO.println "malformed program: failed Program.checkWF"
+            return 2
+          else
+            IO.println (AstJson.programHash p)
+            return 0
+
 end CertCore
 
 def main (args : List String) : IO UInt32 :=
   match args with
   | ["check", prog, cert] => CertCore.runCheck prog cert
+  | ["ast", prog] => CertCore.runAst prog
+  | ["hash", prog] => CertCore.runHash prog
   | _ => do
-      IO.println "usage: certcore check <program.imp> <cert.json>"
+      IO.println "usage: certcore (check <program.imp> <cert.json> | ast <program.imp> | hash <program.imp>)"
       return 2

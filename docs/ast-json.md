@@ -4,6 +4,15 @@
 document. It is emitted by the trusted frontend (`CertCore.AstJson`) and must be
 reproduced byte-for-byte by the Haskell mirror at M5.1.
 
+Emit it with:
+
+```console
+$ lake exe certcore ast <program.imp>
+```
+
+The command writes only the canonical JSON bytes to stdout; `certcore hash
+<program.imp>` prints the matching `program_hash`.
+
 Rules:
 
 - compact JSON, no insignificant whitespace;
