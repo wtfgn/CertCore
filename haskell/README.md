@@ -3,7 +3,7 @@
 This directory is **outside** the trusted base. M5.0 establishes the cabal
 project, JSON reader, schema checker and SHA-256 implementation; M5.1 adds typed
 AST data, a parser and a canonical writer; M5.2 adds the mirrored interval/array
-transfer.
+transfer; M5.3 adds CFG lowering and the worklist fixpoint.
 
 ## Build decision: cabal
 
@@ -48,6 +48,7 @@ CI and normal user builds use their default cabal directory.
 | `src/CertCore/Ast.hs` | Typed AST, schema parser and canonical writer for `docs/ast-json.md` |
 | `src/CertCore/Interval.hs` | Mirrored interval domain and checked I32 arithmetic |
 | `src/CertCore/Transfer.hs` | Mirrored support-restricted expression/assignment/store transfer, guards and array bounds |
+| `src/CertCore/Cfg.hs` | Lean-compatible lowering, edge projection and worklist fixpoint |
 | `src/CertCore/Sha256.hs` | Dependency-free SHA-256, pinned by empty/`abc` vectors |
 | `app/Main.hs` | `certcore-ast-check <ast.json> <expected-sha256>` |
 
@@ -58,6 +59,5 @@ kind) with a schema error and exit 1, and accepts
 
 ## Next
 
-M5.3 builds the CFG/worklist on top of the typed AST and transfer functions. The
-wire contract is [`../docs/ast-json.md`](../docs/ast-json.md); the emitter is
-`certcore ast`.
+M5.4 replaces the worklist fuel cap with widening. The wire contract is
+[`../docs/ast-json.md`](../docs/ast-json.md); the emitter is `certcore ast`.

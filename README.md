@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M5.2 complete — mirrored interval/array transfer.** M4 is tagged `m4`. M5.0 added the `certcore ast` emitter and cabal scaffold; M5.1 added typed AST parsing and canonical round-trip; M5.2 mirrors interval and array transfer in Haskell. M5.3 is next. |
+| Status | **M5.3 complete — CFG/worklist.** M4 is tagged `m4`. M5.0–M5.2 built the emitter, typed AST and transfer; M5.3 lowers the AST to the Lean-compatible CFG and runs the worklist fixpoint. M5.4 widening is next. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -54,7 +54,7 @@ $ lake env lean lean/CertCore/Audit.lean    # trusted axiom audit incl. check_so
 | `lean/CertCore/Sha256.lean`, `AstJson.lean` | canonical AST JSON + `program_hash` (M4.5a) | **yes** |
 | `lean/CertCore/Cli.lean` | `certcore check` CLI (M4.5b) | **yes** |
 | `lean/CertCore/Audit.lean` | `#print axioms` for the trusted lemmas including `check_sound`; CI fails on `Classical.choice`/`sorryAx` | **yes** |
-| `haskell/` | M5.2 typed AST + interval/array transfer; fixpoint engine and emitter follow | no (M5) |
+| `haskell/` | M5.3 typed AST + transfer + CFG/worklist; widening and emitter follow | no (M5) |
 | `examples/` | `.imp` benchmark programs | no (M1.11, M10.1) |
 | `bench/` | harness, mutation fuzzer, plotting | no (M10) |
 | `docs/` | plan, roadmap, theorems, TCB, format | — |
@@ -87,6 +87,7 @@ and the audit command above.
 - [`docs/M5.0.md`](docs/M5.0.md) — frontend AST emitter and Haskell schema/hash scaffold
 - [`docs/M5.1.md`](docs/M5.1.md) — typed Haskell AST, parser and canonical writer
 - [`docs/M5.2.md`](docs/M5.2.md) — mirrored interval/array transfer and transfer self-tests
+- [`docs/M5.3.md`](docs/M5.3.md) — CFG lowering, edges and the worklist fixpoint
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

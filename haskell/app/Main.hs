@@ -3,12 +3,14 @@
 module Main (main) where
 
 import CertCore.Ast (BExp (..), Cmd (..), CmpOp (..), Expr (..), Program (..), parseProgram, renderProgram)
+import CertCore.Cfg
 import CertCore.Interval
 import CertCore.Json (parseJson)
 import CertCore.Transfer
 import CertCore.Sha256 (sha256Hex)
 import Control.Monad (unless, when)
 import qualified Data.ByteString as BS
+import qualified Data.Map.Strict as M
 import Data.Text (Text)
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
@@ -92,6 +94,32 @@ checkTransfer = do
   assertEq "idxWithin bad" False (idxWithin (Itv (Just (-1)) (Just 2)) 3)
   TIO.putStrLn "transfer: ok"
 
+checkCfg :: IO ()
+checkCfg = do
+  let p =
+        Program
+          []
+          ( Seq
+              (Assign 0 "x" (Const 1))
+              (Assign 1 "y" (Add (Var "x") (Const 2)))
+          )
+      lengths _ = 0
+      vars = ["x", "y"]
+      arrays = [] :: [Int]
+  case analyze lengths vars arrays 1000 p of
+    Left err -> do
+      TIO.hPutStrLn stderr ("cfg analysis failed: " <> T.pack err)
+      exitFailure
+    Right states -> do
+      let get p' v = case M.lookup p' states of
+            Nothing -> top
+            Just a -> evalExprOn lengths vars arrays a (Var v)
+      assertEq "cfg entry x" (toInterval 0) (get 0 "x")
+      assertEq "cfg p1 x" (toInterval 1) (get 1 "x")
+      assertEq "cfg p2 x" (toInterval 1) (get 2 "x")
+      assertEq "cfg p2 y" (toInterval 3) (get 2 "y")
+      TIO.putStrLn "cfg: ok"
+
 checkSha :: IO ()
 checkSha = do
   let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -138,7 +166,7 @@ main :: IO ()
 main = do
   args <- getArgs
   case args of
-    ["--selftest"] -> checkSha *> checkTyped *> checkTransfer *> exitSuccess
+    ["--selftest"] -> checkSha *> checkTyped *> checkTransfer *> checkCfg *> exitSuccess
     [path, expected] -> checkAst path (T.pack expected) *> exitSuccess
     _ -> do
       TIO.hPutStrLn stderr "usage: certcore-ast-check <ast.json> <expected-sha256>"
