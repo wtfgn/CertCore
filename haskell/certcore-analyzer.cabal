@@ -3,7 +3,7 @@ name:               certcore-analyzer
 version:            0.1.0.0
 build-type:         Simple
 synopsis:           CertCore untrusted Haskell analyzer
-description:        M5.0 protocol/parser scaffold for the untrusted analyzer.
+description:        M5.2 typed AST, interval domain and transfer for the untrusted analyzer.
 license:            BSD-3-Clause
 author:             CertCore
 maintainer:         certcore
@@ -18,11 +18,14 @@ library
       CertCore.Json
       CertCore.Sha256
       CertCore.Ast
+      CertCore.Interval
+      CertCore.Transfer
   build-depends:
       base >=4.18 && <5
     , bytestring
     , text
     , parsec
+    , containers
   default-language: Haskell2010
 
 executable certcore-ast-check
@@ -33,5 +36,6 @@ executable certcore-ast-check
       base >=4.18 && <5
     , bytestring
     , text
+    , containers
     , certcore-analyzer
   default-language: Haskell2010

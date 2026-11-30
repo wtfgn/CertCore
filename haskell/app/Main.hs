@@ -3,7 +3,9 @@
 module Main (main) where
 
 import CertCore.Ast (BExp (..), Cmd (..), CmpOp (..), Expr (..), Program (..), parseProgram, renderProgram)
+import CertCore.Interval
 import CertCore.Json (parseJson)
+import CertCore.Transfer
 import CertCore.Sha256 (sha256Hex)
 import Control.Monad (unless, when)
 import qualified Data.ByteString as BS
@@ -49,6 +51,46 @@ checkTyped =
           | otherwise -> do
               TIO.hPutStrLn stderr "typed AST mismatch"
               exitFailure
+
+assertEq :: (Eq a, Show a) => String -> a -> a -> IO ()
+assertEq name expected actual =
+  if expected == actual
+    then pure ()
+    else do
+      TIO.hPutStrLn stderr (T.pack name <> ": expected " <> T.pack (show expected) <> ", got " <> T.pack (show actual))
+      exitFailure
+
+checkTransfer :: IO ()
+checkTransfer = do
+  let i10 = Itv (Just 0) (Just 10)
+  assertEq "add lower" (Itv (Just 3) (Just 4)) (add (toInterval 1) (Itv (Just 2) (Just 3)))
+  assertEq "sub" (Itv (Just (-2)) (Just (-1))) (sub (toInterval 1) (Itv (Just 2) (Just 3)))
+  assertEq "mul top" top (mul (toInterval 1) (toInterval 2))
+  assertEq "div singleton" (toInterval 4) (divide (toInterval 8) (toInterval 2))
+  assertEq "div zero top" top (divide (toInterval 8) (toInterval 0))
+  assertEq "add overflow top" top (add (toInterval i32Max) (toInterval 1))
+  assertEq "meet" (Itv (Just 3) (Just 5)) (meet (Itv (Just 0) (Just 10)) (Itv (Just 3) (Just 5)))
+  assertEq "join" (Itv (Just 0) (Just 10)) (join (Itv (Just 0) (Just 4)) (Itv (Just 6) (Just 10)))
+  assertEq "ble" True (ble (Itv (Just 1) (Just 2)) i10)
+  assertEq "refine lt" (Itv (Just 0) (Just 4)) (refineVar i10 Lt 5 True)
+  assertEq "refine ge false" (Itv (Just 0) (Just 4)) (refineVar i10 Ge 5 False)
+  assertEq "refine underflow" Bot (refineVar top Lt i32Min True)
+  let lengths _ = 3
+      vars = ["x"]
+      arrays = [0]
+      abs0 = initAbs vars arrays
+  assertEq "init x" (toInterval 0) (evalExprOn lengths vars arrays abs0 (Var "x"))
+  assertEq "unknown var" top (evalExprOn lengths vars arrays abs0 (Var "y"))
+  assertEq "len" (toInterval 3) (evalExprOn lengths vars arrays abs0 (Len 0))
+  assertEq "read" (toInterval 0) (evalExprOn lengths vars arrays abs0 (Read 0 (Const 0)))
+  let abs1 = assignAbsOn lengths vars arrays abs0 "x" (Add (Var "x") (Const 5))
+  assertEq "assign" (toInterval 5) (evalExprOn lengths vars arrays abs1 (Var "x"))
+  let abs2 = storeAbsOn arrays abs1 0
+  assertEq "store top" top (evalExprOn lengths vars arrays abs2 (Read 0 (Const 0)))
+  assertEq "refineAbs" (Itv (Just 0) (Just 0)) (evalExprOn lengths vars arrays (refineAbs vars abs0 (Cmp Lt (Var "x") (Const 5)) True) (Var "x"))
+  assertEq "idxWithin ok" True (idxWithin (Itv (Just 0) (Just 2)) 3)
+  assertEq "idxWithin bad" False (idxWithin (Itv (Just (-1)) (Just 2)) 3)
+  TIO.putStrLn "transfer: ok"
 
 checkSha :: IO ()
 checkSha = do
@@ -96,7 +138,7 @@ main :: IO ()
 main = do
   args <- getArgs
   case args of
-    ["--selftest"] -> checkSha *> checkTyped *> exitSuccess
+    ["--selftest"] -> checkSha *> checkTyped *> checkTransfer *> exitSuccess
     [path, expected] -> checkAst path (T.pack expected) *> exitSuccess
     _ -> do
       TIO.hPutStrLn stderr "usage: certcore-ast-check <ast.json> <expected-sha256>"
