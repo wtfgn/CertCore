@@ -1,6 +1,7 @@
 # bench/ — harness, fuzzer, plot
 
-Empty at M0. M10 builds three things here (all outside the trusted base):
+M5.7 adds `diff_transfer.py`, the randomized Lean/Haskell interval differential.
+M10 will build the full harness, mutator and plot here (all outside the trusted base):
 
 | Component | Milestone | What it does |
 |---|---|---|
@@ -16,3 +17,12 @@ analyzer, which would blur the trust boundary.
 
 Raw CSV is a deliverable and is checked in under `bench/results/`. The plot is
 reproducible from the CSV alone; no notebook state, no manual steps.
+## M5.7 differential
+
+```console
+$ python bench/diff_transfer.py --count 500 --seed 2026
+```
+
+The script writes `scratch/diff_transfer_cases.json`, runs `certcore transfer` on
+the Lean side and `certcore-transfer` on the Haskell side, and compares parsed
+JSON results. See [`../docs/M5.7.md`](../docs/M5.7.md).

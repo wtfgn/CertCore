@@ -4,6 +4,7 @@ import CertCore.CertJson
 import CertCore.Check
 import CertCore.Domain.IntervalInstance
 import CertCore.ImpParser
+import CertCore.TransferCli
 
 /-!
 # `certcore` — command-line entry point (M4.5b)
@@ -76,6 +77,20 @@ def runCheck (progPath certPath : String) : IO UInt32 := do
                         return 1
 
 
+/-- `certcore transfer <cases.json>`: evaluate a batch of interval transfer cases. -/
+def runTransfer (casesPath : String) : IO UInt32 := do
+  match ← readFile? casesPath with
+  | .error e =>
+      IO.println s!"malformed cases: cannot read file: {e}"
+      return 2
+  | .ok text =>
+      match JValue.parse text with
+      | none =>
+          IO.println "malformed cases: invalid JSON"
+          return 2
+      | some j =>
+          IO.println (JValue.render (TransferCli.run j))
+          return 0
 /-- `certcore ast <program.imp>`: emit the canonical AST JSON bytes. -/
 def runAst (progPath : String) : IO UInt32 := do
   match ← readFile? progPath with
@@ -123,6 +138,7 @@ def main (args : List String) : IO UInt32 :=
   | ["check", prog, cert] => CertCore.runCheck prog cert
   | ["ast", prog] => CertCore.runAst prog
   | ["hash", prog] => CertCore.runHash prog
+  | ["transfer", cases] => CertCore.runTransfer cases
   | _ => do
       IO.println "usage: certcore (check <program.imp> <cert.json> | ast <program.imp> | hash <program.imp>)"
       return 2

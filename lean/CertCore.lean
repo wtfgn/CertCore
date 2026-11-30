@@ -12,6 +12,7 @@ import CertCore.CertDecode
 import CertCore.ImpParser
 import CertCore.Sha256
 import CertCore.AstJson
+import CertCore.TransferCli
 import CertCore.Check
 import CertCore.Proofs
 
