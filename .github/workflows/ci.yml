@@ -199,6 +199,10 @@ jobs:
       - name: Instrumented step
         run: lake env lean lean/Tests/Instrumented.lean
 
+      # Label product D x Flat(K) (M9.4).
+      - name: Label product
+        run: lake env lean lean/Tests/LabelProduct.lean
+
       # End-to-end CLI on the golden pair (M4.5b).
       - name: CLI accepts golden pair
         run: |

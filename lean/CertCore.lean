@@ -8,6 +8,7 @@ import CertCore.Domain.IntervalInstance
 import CertCore.Product
 import CertCore.Label
 import CertCore.Instrumented
+import CertCore.LabelProduct
 import CertCore.Cert
 import CertCore.Json
 import CertCore.CertJson

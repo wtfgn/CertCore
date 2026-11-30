@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M9 in progress — M9.3 T9 closed.** M6 is tagged `m6`; M9.1 adds flat labels, M9.2 the instrumented step, and M9.3 closes T9 with projection, lift and error preservation. |
+| Status | **M9 in progress — M9.4 label product.** M9.1 adds flat labels, M9.2 the instrumented step, M9.3 closes T9, and M9.4 builds `D × Flat(K)` from the M6 combinator. Label routing/depth is M9.5. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -43,6 +43,7 @@ $ lake env lean lean/CertCore/Audit.lean    # trusted axiom audit incl. check_so
 | `lean/CertCore/Product.lean` | componentwise product `CertDomain`, T6 | **yes** (M6) |
 | `lean/CertCore/Label.lean` | finite flat label carrier, equality inclusion | **yes** (M9.1) |
 | `lean/CertCore/Instrumented.lean` | branch-history instrumented step, T9 lemmas | **yes** (M9.2) |
+| `lean/CertCore/LabelProduct.lean` | `D × Flat(K)` M6 product instance | **yes** (M9.4) |
 | `lean/CertCore/Domain/Interval.lean` | interval value type, membership, inclusion/T4a, join/T4b and top (M2.1–M2.5) | **yes** |
 | `lean/CertCore/Domain/IntervalTransfer.lean` | checked endpoint arithmetic (`add`/`sub`), T4c (M2.6) | **yes** |
 | `lean/CertCore/Domain/IntervalArrays.lean` | abstract array state, `lenInterval`, `idxWithin` and its soundness (M2.7) | **yes** |
@@ -104,6 +105,7 @@ and the audit command above.
 - [`docs/M9.1.md`](docs/M9.1.md) — finite flat label carrier and equality inclusion
 - [`docs/M9.2.md`](docs/M9.2.md) — branch-history instrumented step and T9 lemmas
 - [`docs/M9.3.md`](docs/M9.3.md) — T9 label simulation, projection/lift/errors
+- [`docs/M9.4.md`](docs/M9.4.md) — `D × Flat(K)` instance and routing boundary
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

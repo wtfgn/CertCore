@@ -4,6 +4,7 @@ import CertCore.CertDecode
 import CertCore.Product
 import CertCore.Label
 import CertCore.Instrumented
+import CertCore.LabelProduct
 
 /-!
 # `CertCore.Audit` — trusted
@@ -97,6 +98,11 @@ namespace CertCore
 #print axioms stepSharp_none_iff
 #print axioms label_sim
 #print axioms label_sim_none
+
+/-! ## M9.4: flat label product -/
+
+#print axioms FlatDomain.domain
+#print axioms FlatDomain.product
 
 /-! ## M4.3: T10 decoder soundness -/
 
