@@ -95,6 +95,8 @@ namespace CertCore
 #print axioms stepSharp_sound
 #print axioms stepSharp_complete
 #print axioms stepSharp_none_iff
+#print axioms label_sim
+#print axioms label_sim_none
 
 /-! ## M4.3: T10 decoder soundness -/
 

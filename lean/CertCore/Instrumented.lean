@@ -73,4 +73,35 @@ theorem stepSharp_none_iff {cfg : CFG} {p : Point} {s : State} {k : History} :
   unfold stepSharp
   cases step cfg p s <;> simp
 
+/-- **T9 — label simulation.**
+
+An instrumented step succeeds exactly when the ordinary step succeeds, with the
+same successor configuration and with the label determined by `labelAfter`.
+The projection and lift directions are the two halves of the iff. -/
+theorem label_sim {cfg : CFG} {p : Point} {s : State} {k : History}
+    {p' : Point} {s' : State} {k' : History} :
+    stepSharp cfg p s k = some (p', s', k') ↔
+      step cfg p s = some (p', s') ∧ k' = labelAfter cfg p s k := by
+  constructor
+  · intro h
+    have hstep := stepSharp_sound h
+    refine ⟨hstep, ?_⟩
+    unfold stepSharp at h
+    cases hs : step cfg p s with
+    | none => simp [hs] at h
+    | some r =>
+        cases r with
+        | mk q t =>
+            simp only [hs] at h
+            simp only [Option.some.injEq] at h
+            cases h
+            rfl
+  · rintro ⟨hstep, rfl⟩
+    exact stepSharp_complete hstep
+
+/-- T9 error half, named for the simulation theorem. -/
+theorem label_sim_none {cfg : CFG} {p : Point} {s : State} {k : History} :
+    stepSharp cfg p s k = none ↔ step cfg p s = none :=
+  stepSharp_none_iff
+
 end CertCore

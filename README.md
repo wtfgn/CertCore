@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M9 in progress — M9.2 instrumented step.** M6 is tagged `m6`; M9.1 adds flat labels and M9.2 adds a deterministic branch-history instrumented step with projection/completeness/error lemmas. |
+| Status | **M9 in progress — M9.3 T9 closed.** M6 is tagged `m6`; M9.1 adds flat labels, M9.2 the instrumented step, and M9.3 closes T9 with projection, lift and error preservation. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -103,6 +103,7 @@ and the audit command above.
 - [`docs/M6-fixes.md`](docs/M6-fixes.md) — structural product conjunction and verification
 - [`docs/M9.1.md`](docs/M9.1.md) — finite flat label carrier and equality inclusion
 - [`docs/M9.2.md`](docs/M9.2.md) — branch-history instrumented step and T9 lemmas
+- [`docs/M9.3.md`](docs/M9.3.md) — T9 label simulation, projection/lift/errors
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

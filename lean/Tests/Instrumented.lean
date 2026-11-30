@@ -55,3 +55,14 @@ example {p' : Point} {s' : State} {k' : History}
     (h : stepSharp cfg 0 st [] = some (p', s', k')) :
     step cfg 0 st = some (p', s') :=
   stepSharp_sound h
+
+-- Full T9: projection and lift in one iff.
+example {p' : Point} {s' : State} {k' : History}
+    (h : stepSharp cfg 0 st [] = some (p', s', k')) :
+    step cfg 0 st = some (p', s') ∧ k' = labelAfter cfg 0 st [] :=
+  label_sim.mp h
+
+example {p' : Point} {s' : State}
+    (h : step cfg 0 st = some (p', s')) :
+    stepSharp cfg 0 st [] = some (p', s', labelAfter cfg 0 st []) :=
+  label_sim.mpr ⟨h, rfl⟩
