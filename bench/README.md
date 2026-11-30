@@ -1,6 +1,7 @@
 # bench/ — harness, fuzzer, plot
 
-M5.7 adds `diff_transfer.py`, the randomized Lean/Haskell interval differential.
+M5.7 adds `diff_transfer.py` (interval/state/expression differential); G2 adds
+`run_g2.py` and `results/g2.csv`.
 M10 will build the full harness, mutator and plot here (all outside the trusted base):
 
 | Component | Milestone | What it does |

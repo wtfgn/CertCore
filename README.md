@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M5 complete — analyzer and differential.** M4 is tagged `m4`. M5.0–M5.6 built the analyzer, emitter and repair loop; M5.7 adds a 1000-case random interval/state/expression Lean/Haskell differential. |
+| Status | **M5 complete — G2 passing.** M4 is tagged `m4`. The Haskell analyzer emits, the Lean checker accepts 10/10 G2 programs, one corrupted certificate is rejected, and M5.7 has a 1000-case random differential. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -92,6 +92,9 @@ and the audit command above.
 - [`docs/M5.5.md`](docs/M5.5.md) — v1 certificate emitter and analyzer executable
 - [`docs/M5.6.md`](docs/M5.6.md) — one-retry reduced-precision repair loop
 - [`docs/M5.7.md`](docs/M5.7.md) — randomized Lean/Haskell interval/state/expression differential
+- [`docs/M5-review.md`](docs/M5-review.md) — interim M5 review: G2 corpus, repair evidence, CI and differential scope
+- [`docs/M5-G2.md`](docs/M5-G2.md) — G2 corpus, runner, results and coverage limits
+- [`docs/M5-fixes.md`](docs/M5-fixes.md) — fixes applied after the M5 review
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

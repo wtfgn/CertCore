@@ -1,0 +1,11 @@
+program,cert_bytes,verdict
+g2-add,485,accept
+g2-add2,487,accept
+g2-array-index,481,accept
+g2-array-len,407,accept
+g2-const,351,accept
+g2-const2,353,accept
+g2-div,489,accept
+g2-div2,495,accept
+g2-skip,259,accept
+g2-sub,485,accept

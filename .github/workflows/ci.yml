@@ -244,10 +244,10 @@ jobs:
             exit 1
           fi
 
-  # M5.0: cabal-based untrusted analyzer scaffold.
+  # M5: cabal-based untrusted analyzer.
 
   haskell:
-    name: Haskell schema/hash gate (M5.0)
+    name: Haskell analyzer scaffold
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -281,3 +281,37 @@ jobs:
           code=$?
           set -e
           test "$code" -eq 1
+  g2:
+    name: G2 analyzer -> checker corpus
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: '9.10.3'
+          cabal-version: '3.12.1.0'
+
+      - name: Build Lean checker
+        run: lake build
+
+      - name: Build Haskell analyzer
+        working-directory: haskell
+        run: |
+          cabal update
+          cabal build all
+
+      - name: G2 corpus
+        run: python bench/run_g2.py
+
+      - name: Random transfer differential
+        run: python bench/diff_transfer.py --count 1000 --seed 2027
+
+      - name: Repair success case
+        run: cabal --project-dir=haskell run certcore-repair --offline -- examples/repair-edge.imp examples/repair-edge.ast.json scratch/g2-repair.cert.json

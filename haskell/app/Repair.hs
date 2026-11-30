@@ -15,7 +15,9 @@ import qualified Data.Text.IO as TIO
 import System.Environment (getArgs)
 import System.Exit (ExitCode (..), exitFailure, exitSuccess, exitWith)
 import System.IO (stderr)
-import System.Process (readProcessWithExitCode)
+import System.Process (CreateProcess (..), proc, readCreateProcessWithExitCode)
+import System.Directory (doesFileExist, getCurrentDirectory, makeAbsolute)
+import System.FilePath ((</>), takeDirectory)
 import Control.Exception (IOException, try)
 import Text.Read (readMaybe)
 
@@ -44,9 +46,21 @@ loadProgram path = do
 writeCert :: Program -> M.Map Integer Abs -> FilePath -> IO ()
 writeCert p states path = TIO.writeFile path (emitCertificate p states)
 
+findProjectRoot :: FilePath -> IO FilePath
+findProjectRoot dir = do
+  here <- doesFileExist (dir </> "lakefile.toml")
+  if here
+    then pure dir
+    else
+      let parent = takeDirectory dir
+       in if parent == dir then pure dir else findProjectRoot parent
+
 check :: FilePath -> FilePath -> IO (ExitCode, String, String)
-check prog cert =
-  readProcessWithExitCode "lake" ["exe", "certcore", "check", prog, cert] ""
+check prog cert = do
+  root <- findProjectRoot =<< getCurrentDirectory
+  readCreateProcessWithExitCode
+    (proc "lake" ["exe", "certcore", "check", prog, cert]) {cwd = Just root}
+    ""
 
 diagnosticPoint :: String -> Maybe Integer
 diagnosticPoint out =
@@ -67,21 +81,24 @@ main = do
 
 run :: FilePath -> FilePath -> FilePath -> IO ()
 run progPath astPath certPath = do
-  ep <- loadProgram astPath
+  progAbs <- makeAbsolute progPath
+  astAbs <- makeAbsolute astPath
+  certAbs <- makeAbsolute certPath
+  ep <- loadProgram astAbs
   case ep of
     Left err -> do
       TIO.hPutStrLn stderr ("malformed program: " <> T.pack err)
       exitWith (ExitFailure 2)
-    Right p -> runWith p
+    Right p -> runWith p progAbs certAbs
   where
-    runWith p = do
+    runWith p progAbs certAbs = do
       case analysis p of
           Left err -> do
             TIO.hPutStrLn stderr ("analysis failed: " <> T.pack err)
             exitWith (ExitFailure 2)
           Right states -> do
-            writeCert p states certPath
-            (code, out, errOut) <- check progPath certPath
+            writeCert p states certAbs
+            (code, out, errOut) <- check progAbs certAbs
             case code of
               ExitSuccess -> do
                 putStrLn "accept"
@@ -97,12 +114,12 @@ run progPath astPath certPath = do
                     TIO.hPutStrLn stderr "repair: diagnostic has no point; cannot repair"
                     exitWith (ExitFailure 1)
                   Just point -> do
-                    let repaired = M.insert point topAbs states
-                    writeCert p repaired certPath
-                    (code2, out2, errOut2) <- check progPath certPath
+                    let repaired = M.map (const topAbs) states
+                    writeCert p repaired certAbs
+                    (code2, out2, errOut2) <- check progAbs certAbs
                     case code2 of
                       ExitSuccess -> do
-                        putStrLn ("accept after repair at point " <> show point)
+                        putStrLn ("accept after reduced-precision repair (diagnostic point " <> show point <> ")")
                         exitSuccess
                       _ -> do
                         putStr out2

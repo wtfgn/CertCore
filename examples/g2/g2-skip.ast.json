@@ -1,0 +1,1 @@
+{"arrays":[],"body":{"first":{"kind":"skip","point":0},"kind":"seq","second":{"first":{"kind":"skip","point":1},"kind":"seq","second":{"kind":"assert","point":2,"predicate":{"kind":"cmp","left":{"kind":"const","value":1},"operator":"eq","right":{"kind":"const","value":1}}}}}}
