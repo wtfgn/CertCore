@@ -4,7 +4,7 @@ This directory is **outside** the trusted base. M5.0 establishes the cabal
 project, JSON reader, schema checker and SHA-256 implementation; M5.1 adds typed
 AST data, a parser and a canonical writer; M5.2 adds the mirrored interval/array
 transfer; M5.3 adds CFG/worklist; M5.4 adds threshold widening; M5.5 emits
-v1 certificates.
+v1 certificates; M5.6 adds the one-retry repair loop.
 
 ## Build decision: cabal
 
@@ -52,6 +52,7 @@ CI and normal user builds use their default cabal directory.
 | `src/CertCore/Cfg.hs` | Lean-compatible lowering, edge projection and worklist fixpoint |
 | `src/CertCore/Cert.hs` | v1 certificate writer from worklist states |
 | `app/Analyze.hs` | `certcore-analyze <ast.json> <cert.json>` |
+| `app/Repair.hs` | `certcore-repair <program.imp> <ast.json> <cert.json>` |
 | `src/CertCore/Sha256.hs` | Dependency-free SHA-256, pinned by empty/`abc` vectors |
 | `app/Main.hs` | `certcore-ast-check <ast.json> <expected-sha256>` |
 
@@ -62,5 +63,5 @@ kind) with a schema error and exit 1, and accepts
 
 ## Next
 
-M5.6 adds the one-retry repair loop. The wire contract is
-[`../docs/ast-json.md`](../docs/ast-json.md); the emitter is `certcore ast`.
+M5.7 adds the random Lean/Haskell differential transfer test. The wire contract
+is [`../docs/ast-json.md`](../docs/ast-json.md); the emitter is `certcore ast`.
