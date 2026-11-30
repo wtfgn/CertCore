@@ -24,6 +24,7 @@ already fixed.
 | Checker + generic soundness proof | `Check.lean`, `Proofs.lean` (M3) | Produces the verdict and proves T5. |
 | Product combinator | `Product.lean` (M6) | Componentwise product `CertDomain`; T6 fields; no checker special case. |
 | Flat label carrier | `Label.lean` (M9.1) | Finite labels; equality-based inclusion. |
+| Instrumented step | `Instrumented.lean` (M9.2) | Branch-history label update; T9 projection/completeness/errors. |
 | The `#print axioms` audit | `Audit.lean` (M1/M2/F1/M3.7/M4.3) | Evidence that the proof rests on nothing extra; CI fails on `Classical.choice`/`sorryAx`. |
 
 ## Outside the trusted base

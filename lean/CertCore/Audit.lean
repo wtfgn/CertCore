@@ -3,6 +3,7 @@ import CertCore.Proofs
 import CertCore.CertDecode
 import CertCore.Product
 import CertCore.Label
+import CertCore.Instrumented
 
 /-!
 # `CertCore.Audit` — trusted
@@ -88,6 +89,12 @@ namespace CertCore
 
 #print axioms Flat.ble_sound
 #print axioms Flat.labels_length
+
+/-! ## M9.2: instrumented step -/
+
+#print axioms stepSharp_sound
+#print axioms stepSharp_complete
+#print axioms stepSharp_none_iff
 
 /-! ## M4.3: T10 decoder soundness -/
 

@@ -195,6 +195,10 @@ jobs:
       - name: Flat labels
         run: lake env lean lean/Tests/Label.lean
 
+      # Instrumented branch-history step (M9.2).
+      - name: Instrumented step
+        run: lake env lean lean/Tests/Instrumented.lean
+
       # End-to-end CLI on the golden pair (M4.5b).
       - name: CLI accepts golden pair
         run: |
