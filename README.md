@@ -97,6 +97,8 @@ and the audit command above.
 - [`docs/M5-G2.md`](docs/M5-G2.md) — G2 corpus, runner, results and coverage limits
 - [`docs/M5-fixes.md`](docs/M5-fixes.md) — fixes applied after the M5 review
 - [`docs/M6.md`](docs/M6.md) — product combinator, T6 and isolated-precision test
+- [`docs/M6-review.md`](docs/M6-review.md) — interim M6 review: T6, zero Check diff and product-entailment precision
+- [`docs/M6-fixes.md`](docs/M6-fixes.md) — structural product conjunction and verification
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

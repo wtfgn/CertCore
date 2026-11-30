@@ -49,15 +49,42 @@ def productDomain (A B : CertDomain) : CertDomain where
   init_sound := by
     intro p hP
     exact ⟨A.init_sound p hP.1, B.init_sound p hP.2⟩
-  entails a b := A.entails a.1 b || B.entails a.2 b
+  entails a b :=
+    match b with
+    | .and l r =>
+        (A.entails a.1 l && B.entails a.2 r) ||
+        (B.entails a.2 l && A.entails a.1 r) ||
+        A.entails a.1 (.and l r) || B.entails a.2 (.and l r)
+    | _ => A.entails a.1 b || B.entails a.2 b
   entails_sound := by
     intro a b s h hP hg
-    have h' : A.entails a.1 b = true ∨ B.entails a.2 b = true := by
-      simpa [Bool.or_eq_true] using h
-    rcases h' with h | h
-    · exact A.entails_sound h hP.1 hg.1
-    · exact B.entails_sound h hP.2 hg.2
-
+    cases b with
+    | and l r =>
+        simp only [Bool.or_eq_true, Bool.and_eq_true] at h
+        rcases h with ((⟨hA, hB⟩ | ⟨hB, hA⟩) | hA) | hB
+        · have hl := A.entails_sound hA hP.1 hg.1
+          have hr := B.entails_sound hB hP.2 hg.2
+          simp [evalB, hl, hr]
+        · have hl := B.entails_sound hB hP.2 hg.2
+          have hr := A.entails_sound hA hP.1 hg.1
+          simp [evalB, hl, hr]
+        · exact A.entails_sound hA hP.1 hg.1
+        · exact B.entails_sound hB hP.2 hg.2
+    | cmp op l r =>
+        simp only [Bool.or_eq_true] at h
+        rcases h with h | h
+        · exact A.entails_sound h hP.1 hg.1
+        · exact B.entails_sound h hP.2 hg.2
+    | not x =>
+        simp only [Bool.or_eq_true] at h
+        rcases h with h | h
+        · exact A.entails_sound h hP.1 hg.1
+        · exact B.entails_sound h hP.2 hg.2
+    | or l r =>
+        simp only [Bool.or_eq_true] at h
+        rcases h with h | h
+        · exact A.entails_sound h hP.1 hg.1
+        · exact B.entails_sound h hP.2 hg.2
 /-- T6a: product inclusion is sound. -/
 theorem product_ble_sound (A B : CertDomain) {a b : (productDomain A B).Abs}
     {s : State} (h : (productDomain A B).ble a b = true)

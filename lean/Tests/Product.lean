@@ -91,3 +91,11 @@ def certY : Certificate Dy.Abs :=
          Dx.entails (stX 1) (.cmp .eq (.var "y") (.const (c 2))))
 #guard !(Dy.entails (stY 2) (.cmp .eq (.var "x") (.const (c 1))) &&
          Dy.entails (stY 2) (.cmp .eq (.var "y") (.const (c 2))))
+
+/-- The product combines A's x fact with B's y fact for a conjunction. -/
+def bBoth : BExp :=
+  .and (.cmp .eq (.var "x") (.const (c 1))) (.cmp .eq (.var "y") (.const (c 2)))
+
+#guard DP.entails (stX 1, stY 2) bBoth
+#guard !(Dx.entails (stX 1) bBoth)
+#guard !(Dy.entails (stY 2) bBoth)
