@@ -76,7 +76,7 @@ def lex : Nat → List Char → P (List Token)
             | .error e => .error e
           else if c = '(' ∨ c = ')' ∨ c = '{' ∨ c = '}' ∨ c = '[' ∨ c = ']' ∨
               c = ';' ∨ c = ':' ∨ c = '+' ∨ c = '-' ∨ c = '*' ∨ c = '/' ∨
-              c = '<' ∨ c = '>' ∨ c = '=' ∨ c = '!' then
+              c = '<' ∨ c = '>' ∨ c = '=' ∨ c = '!' ∨ c = '&' ∨ c = '|' then
             match rest with
             | d :: rest' =>
                 let s := two c d

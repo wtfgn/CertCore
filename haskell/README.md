@@ -1,8 +1,8 @@
 # haskell/ — the untrusted analyzer
 
 This directory is **outside** the trusted base. M5.0 establishes the cabal
-project, JSON reader, AST schema checker and SHA-256 implementation that M5.1
-builds on.
+project, JSON reader, schema checker and SHA-256 implementation; M5.1 adds typed
+AST data, a parser and a canonical writer.
 
 ## Build decision: cabal
 
@@ -16,9 +16,16 @@ requirements. CI uses `haskell-actions/setup`.
 $ cd haskell
 $ cabal build all
 $ cabal run certcore-ast-check -- --selftest
+```
+
+The self-test prints SHA vectors and `typed: ok` after parsing/re-rendering a
+sample containing every AST constructor.
+
+```console
 $ cabal run certcore-ast-check -- ../examples/golden.ast.json \
     facbbeada6507313585570694208ab2bce4bc710b429bfde27509a4df3d98c47
 schema: ok
+canonical: ok
 sha256: facbbeada6507313585570694208ab2bce4bc710b429bfde27509a4df3d98c47
 ```
 
@@ -32,20 +39,22 @@ cabal build all --offline
 
 CI and normal user builds use their default cabal directory.
 
-## M5.0 pieces
+## Pieces
 
 | File | Role |
 |---|---|
 | `src/CertCore/Json.hs` | Minimal strict JSON reader over `Text` (UTF-8, escapes, integer numbers) |
-| `src/CertCore/Ast.hs` | Exact-field schema checker for `docs/ast-json.md` |
+| `src/CertCore/Ast.hs` | Typed AST, schema parser and canonical writer for `docs/ast-json.md` |
 | `src/CertCore/Sha256.hs` | Dependency-free SHA-256, pinned by empty/`abc` vectors |
 | `app/Main.hs` | `certcore-ast-check <ast.json> <expected-sha256>` |
 
 The checker also rejects `../examples/golden-bad.ast.json` (unknown command
-kind) with a schema error and exit 1.
+kind) with a schema error and exit 1, and accepts
+`../examples/coverage.ast.json` with exact canonical bytes and hash
+`b1a17cb1512713774d9c412d2fae09f2b061cd64272aa0f875d5b301af4ef506`.
 
 ## Next
 
-M5.1 replaces the schema-only representation with typed AST/CFG data and begins
-the mirrored transfer functions. The wire contract is [`../docs/ast-json.md`](../docs/ast-json.md);
-the emitter is `certcore ast`.
+M5.2 mirrors the interval/array transfer functions over the typed AST. The wire
+contract is [`../docs/ast-json.md`](../docs/ast-json.md); the emitter is
+`certcore ast`.

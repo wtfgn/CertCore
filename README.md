@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M5.0 complete — Haskell protocol scaffold.** M4 is merged and tagged `m4`. `certcore ast` emits the canonical AST, and the untrusted Haskell project now validates that schema and computes the same `program_hash`. M5.1 is next. |
+| Status | **M5.1 complete — typed Haskell AST.** M4 is tagged `m4`. M5.0 added the `certcore ast` emitter and cabal scaffold; M5.1 adds typed Haskell AST parsing and canonical byte round-trip. M5.2 is next. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -54,7 +54,7 @@ $ lake env lean lean/CertCore/Audit.lean    # trusted axiom audit incl. check_so
 | `lean/CertCore/Sha256.lean`, `AstJson.lean` | canonical AST JSON + `program_hash` (M4.5a) | **yes** |
 | `lean/CertCore/Cli.lean` | `certcore check` CLI (M4.5b) | **yes** |
 | `lean/CertCore/Audit.lean` | `#print axioms` for the trusted lemmas including `check_sound`; CI fails on `Classical.choice`/`sorryAx` | **yes** |
-| `haskell/` | M5.0 JSON/schema/SHA scaffold; fixpoint engine and emitter follow | no (M5) |
+| `haskell/` | M5.1 typed AST/parser/canonical writer; fixpoint engine and emitter follow | no (M5) |
 | `examples/` | `.imp` benchmark programs | no (M1.11, M10.1) |
 | `bench/` | harness, mutation fuzzer, plotting | no (M10) |
 | `docs/` | plan, roadmap, theorems, TCB, format | — |
@@ -85,6 +85,7 @@ and the audit command above.
 - [`docs/M4-review.md`](docs/M4-review.md) — interim M4 review: wire/decoder/T10, parser points, labels and CLI contract
 - [`docs/M4-fixes.md`](docs/M4-fixes.md) — M4 review fixes: hash binding, UTF-8, parser points and CLI exit paths
 - [`docs/M5.0.md`](docs/M5.0.md) — frontend AST emitter and Haskell schema/hash scaffold
+- [`docs/M5.1.md`](docs/M5.1.md) — typed Haskell AST, parser and canonical writer
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

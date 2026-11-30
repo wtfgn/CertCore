@@ -2,7 +2,7 @@
 
 module Main (main) where
 
-import CertCore.Ast (validateProgram)
+import CertCore.Ast (BExp (..), Cmd (..), CmpOp (..), Expr (..), Program (..), parseProgram, renderProgram)
 import CertCore.Json (parseJson)
 import CertCore.Sha256 (sha256Hex)
 import Control.Monad (unless, when)
@@ -14,6 +14,41 @@ import qualified Data.Text.IO as TIO
 import System.Environment (getArgs)
 import System.IO (stderr)
 import System.Exit (exitFailure, exitSuccess)
+
+typedSample :: Program
+typedSample =
+  Program
+    [3]
+    ( Seq
+        (Skip 0)
+        ( Seq
+            (Assign 1 "x" (Add (Const 1) (Var "x")))
+            ( Seq
+                (Store 2 0 (Const 1) (Mul (Var "x") (Div (Const 8) (Const 2))))
+                ( Seq
+                    (Assert 3 (And (Cmp Lt (Var "x") (Const 2)) (Or (Cmp Eq (Var "x") (Const 1)) (Not (Cmp Ge (Var "x") (Const 0))))))
+                    ( Seq
+                        (Ite 4 (Cmp Ne (Var "x") (Const 0)) (Assign 5 "y" (Sub (Var "x") (Const 3))) (Skip 6))
+                        ( Seq
+                            (While 7 (Cmp Le (Var "x") (Const 10)) (Assign 8 "x" (Add (Var "x") (Const 1))))
+                            (Assign 9 "z" (Read 0 (Len 0)))))))))
+
+checkTyped :: IO ()
+checkTyped =
+  case parseJson (renderProgram typedSample) of
+    Left err -> do
+      TIO.hPutStrLn stderr ("typed AST parse error: " <> T.pack (show err))
+      exitFailure
+    Right value ->
+      case parseProgram value of
+        Left err -> do
+          TIO.hPutStrLn stderr ("typed AST schema error: " <> err)
+          exitFailure
+        Right parsed
+          | parsed == typedSample -> TIO.putStrLn "typed: ok"
+          | otherwise -> do
+              TIO.hPutStrLn stderr "typed AST mismatch"
+              exitFailure
 
 checkSha :: IO ()
 checkSha = do
@@ -28,7 +63,6 @@ checkSha = do
 checkAst :: FilePath -> Text -> IO ()
 checkAst path expected = do
   bytes <- BS.readFile path
-  let actual = sha256Hex bytes
   case TE.decodeUtf8' bytes of
     Left err -> do
       TIO.hPutStrLn stderr ("invalid UTF-8: " <> T.pack (show err))
@@ -39,22 +73,30 @@ checkAst path expected = do
           TIO.hPutStrLn stderr ("invalid JSON: " <> T.pack (show err))
           exitFailure
         Right value ->
-          case validateProgram value of
+          case parseProgram value of
             Left err -> do
               TIO.hPutStrLn stderr ("schema error: " <> err)
               exitFailure
-            Right () -> do
-              TIO.putStrLn ("schema: ok")
-              TIO.putStrLn ("sha256: " <> actual)
-              when (actual /= expected) $ do
-                TIO.hPutStrLn stderr ("hash mismatch: expected " <> expected)
-                exitFailure
+            Right program -> do
+              let canonical = TE.encodeUtf8 (renderProgram program)
+                  canonicalHash = sha256Hex canonical
+              if canonical /= bytes
+                then do
+                  TIO.hPutStrLn stderr "canonical: input bytes are not the canonical AST JSON"
+                  exitFailure
+                else do
+                  TIO.putStrLn "schema: ok"
+                  TIO.putStrLn "canonical: ok"
+                  TIO.putStrLn ("sha256: " <> canonicalHash)
+                  when (canonicalHash /= expected) $ do
+                    TIO.hPutStrLn stderr ("hash mismatch: expected " <> expected)
+                    exitFailure
 
 main :: IO ()
 main = do
   args <- getArgs
   case args of
-    ["--selftest"] -> checkSha *> exitSuccess
+    ["--selftest"] -> checkSha *> checkTyped *> exitSuccess
     [path, expected] -> checkAst path (T.pack expected) *> exitSuccess
     _ -> do
       TIO.hPutStrLn stderr "usage: certcore-ast-check <ast.json> <expected-sha256>"

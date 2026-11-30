@@ -176,6 +176,13 @@ jobs:
           cmp golden.ast.json examples/golden.ast.json
           test "$(lake exe certcore hash examples/golden.imp)" = "facbbeada6507313585570694208ab2bce4bc710b429bfde27509a4df3d98c47"
 
+      # Full-form AST coverage (M5.1).
+      - name: AST emitter coverage
+        run: |
+          lake exe certcore ast examples/coverage.imp > coverage.ast.json
+          cmp coverage.ast.json examples/coverage.ast.json
+          test "$(lake exe certcore hash examples/coverage.imp)" = "b1a17cb1512713774d9c412d2fae09f2b061cd64272aa0f875d5b301af4ef506"
+
       # UTF-8 and \u JSON string decoding (M4 fix).
       - name: UTF-8 JSON strings
         run: lake env lean lean/Tests/JsonUtf8.lean
@@ -263,6 +270,9 @@ jobs:
 
       - name: Golden AST schema and hash
         run: cabal run certcore-ast-check -- ../examples/golden.ast.json facbbeada6507313585570694208ab2bce4bc710b429bfde27509a4df3d98c47
+
+      - name: Coverage AST schema/canonical/hash
+        run: cabal run certcore-ast-check -- ../examples/coverage.ast.json b1a17cb1512713774d9c412d2fae09f2b061cd64272aa0f875d5b301af4ef506
 
       - name: Reject malformed AST
         run: |
