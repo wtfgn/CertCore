@@ -12,6 +12,7 @@ module CertCore.Cfg
   , outgoing
   , transferEdge
   , analyze
+  , programVars
   ) where
 
 import CertCore.Ast
@@ -165,9 +166,10 @@ analyze lengths vars arrays fuel p =
         Nothing -> []
         Just i -> outgoing i q
 
--- Keep the imports used by the support derivation once M5.3/M5.4 calls it.
-_unusedSupport :: Program -> [Text]
-_unusedSupport p = sort (nub (programVars (programBody p)))
+-- | Program variables in ascending order, without duplicates. This mirrors
+-- CertJson.programVars for certificate emission.
+programVars :: Program -> [Text]
+programVars p = sort (nub (cmdVars (programBody p)))
   where
     exprVars e =
       case e of
@@ -185,12 +187,12 @@ _unusedSupport p = sort (nub (programVars (programBody p)))
         Not x -> bVars x
         And l r -> bVars l ++ bVars r
         Or l r -> bVars l ++ bVars r
-    programVars c =
+    cmdVars c =
       case c of
         Skip _ -> []
         Assign _ x e -> x : exprVars e
         Store _ _ i v -> exprVars i ++ exprVars v
         Assert _ b -> bVars b
-        Ite _ b t e -> bVars b ++ programVars t ++ programVars e
-        While _ b body -> bVars b ++ programVars body
-        Seq a b -> programVars a ++ programVars b
+        Ite _ b t e -> bVars b ++ cmdVars t ++ cmdVars e
+        While _ b body -> bVars b ++ cmdVars body
+        Seq a b -> cmdVars a ++ cmdVars b

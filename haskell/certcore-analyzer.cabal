@@ -3,7 +3,7 @@ name:               certcore-analyzer
 version:            0.1.0.0
 build-type:         Simple
 synopsis:           CertCore untrusted Haskell analyzer
-description:        M5.4 typed AST, interval transfer, CFG/worklist and threshold widening.
+description:        M5.6 typed AST, transfer, CFG/worklist, widening, emitter and repair loop.
 license:            BSD-3-Clause
 author:             CertCore
 maintainer:         certcore
@@ -21,6 +21,7 @@ library
       CertCore.Interval
       CertCore.Transfer
       CertCore.Cfg
+      CertCore.Cert
   build-depends:
       base >=4.18 && <5
     , bytestring
@@ -33,6 +34,17 @@ executable certcore-ast-check
   import:           warnings
   hs-source-dirs:   app
   main-is:          Main.hs
+  build-depends:
+      base >=4.18 && <5
+    , bytestring
+    , text
+    , containers
+    , certcore-analyzer
+  default-language: Haskell2010
+executable certcore-analyze
+  import:           warnings
+  hs-source-dirs:   app
+  main-is:          Analyze.hs
   build-depends:
       base >=4.18 && <5
     , bytestring
