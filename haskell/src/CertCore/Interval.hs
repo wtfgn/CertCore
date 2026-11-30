@@ -28,6 +28,7 @@ module CertCore.Interval
   , restrictLoSucc
   , refineVar
   , swapCmp
+  , widen
   ) where
 
 import CertCore.Ast (CmpOp (..))
@@ -207,6 +208,49 @@ swapCmp Le = Ge
 swapCmp Gt = Lt
 swapCmp Ge = Le
 
+
+thresholds :: [Int32]
+thresholds =
+  [ i32Min, -1024, -64, -16, -4, -1, 0, 1, 4, 16, 64, 1024, i32Max ]
+
+lowerThreshold :: Int32 -> Maybe Int32
+lowerThreshold x =
+  case [t | t <- thresholds, t <= x] of
+    [] -> Nothing
+    ts -> Just (last ts)
+
+upperThreshold :: Int32 -> Maybe Int32
+upperThreshold x =
+  case [t | t <- thresholds, t >= x] of
+    [] -> Nothing
+    t : _ -> Just t
+
+-- | Threshold widening. Lower bounds only move down, upper bounds only move up.
+-- Applied on loop back edges; the finite threshold set guarantees termination.
+widen :: Interval -> Interval -> Interval
+widen Bot b = b
+widen a Bot = a
+widen (Itv oldLo oldHi) (Itv newLo newHi) =
+  ofBounds lo hi
+  where
+    lo =
+      case oldLo of
+        Nothing -> Nothing
+        Just o ->
+          case newLo of
+            Nothing -> Nothing
+            Just n
+              | n >= o -> Just o
+              | otherwise -> lowerThreshold n
+    hi =
+      case oldHi of
+        Nothing -> Nothing
+        Just o ->
+          case newHi of
+            Nothing -> Nothing
+            Just n
+              | n <= o -> Just o
+              | otherwise -> upperThreshold n
 refineVar :: Interval -> CmpOp -> Int32 -> Bool -> Interval
 refineVar i op c positive =
   case (op, positive) of

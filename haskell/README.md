@@ -3,7 +3,7 @@
 This directory is **outside** the trusted base. M5.0 establishes the cabal
 project, JSON reader, schema checker and SHA-256 implementation; M5.1 adds typed
 AST data, a parser and a canonical writer; M5.2 adds the mirrored interval/array
-transfer; M5.3 adds CFG lowering and the worklist fixpoint.
+transfer; M5.3 adds CFG/worklist; M5.4 adds threshold widening.
 
 ## Build decision: cabal
 
@@ -19,8 +19,8 @@ $ cabal build all
 $ cabal run certcore-ast-check -- --selftest
 ```
 
-The self-test prints SHA vectors and `typed: ok` after parsing/re-rendering a
-sample containing every AST constructor.
+The self-test prints SHA vectors, `typed: ok`, `transfer: ok`, `cfg: ok` and
+`widen: ok`.
 
 ```console
 $ cabal run certcore-ast-check -- ../examples/golden.ast.json \
@@ -59,5 +59,5 @@ kind) with a schema error and exit 1, and accepts
 
 ## Next
 
-M5.4 replaces the worklist fuel cap with widening. The wire contract is
+M5.5 emits a certificate from the worklist states. The wire contract is
 [`../docs/ast-json.md`](../docs/ast-json.md); the emitter is `certcore ast`.

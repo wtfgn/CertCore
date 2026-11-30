@@ -151,7 +151,7 @@ analyze lengths vars arrays fuel p =
                            in case M.lookup dst states' of
                                 Nothing -> (M.insert dst new states', work' ++ [dst])
                                 Just old ->
-                                  let merged = joinAbs old new
+                                  let merged = if dst <= q then widenAbs old new else joinAbs old new
                                    in if bleAbs vars arrays merged old
                                         then (states', work')
                                         else (M.insert dst merged states', work' ++ [dst])

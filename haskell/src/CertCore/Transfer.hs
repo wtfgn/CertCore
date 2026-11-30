@@ -10,6 +10,7 @@ module CertCore.Transfer
   , refineAbs
   , bleAbs
   , joinAbs
+  , widenAbs
   , lenInterval
   , idxWithin
   ) where
@@ -95,15 +96,29 @@ bleAbs vars arrays a b =
 joinAbs :: Abs -> Abs -> Abs
 joinAbs a b =
   Abs
-    (M.unionWith join (absVars a) (absVars b))
-    (M.unionWith join (absMem a) (absMem b))
+    (unionWithTop (absVars a) (absVars b))
+    (unionWithTop (absMem a) (absMem b))
+  where
+    unionWithTop x y =
+      M.fromList
+        [ (k, join (M.findWithDefault top k x) (M.findWithDefault top k y))
+        | k <- M.keys (M.union x y)
+        ]
+
+widenAbs :: Abs -> Abs -> Abs
+widenAbs a b =
+  Abs
+    (unionWithWiden (absVars a) (absVars b))
+    (unionWithWiden (absMem a) (absMem b))
+  where
+    unionWithWiden x y =
+      M.fromList
+        [ (k, widen (M.findWithDefault top k x) (M.findWithDefault top k y))
+        | k <- M.keys (M.union x y)
+        ]
 
 idxWithin :: Interval -> Int -> Bool
 idxWithin Bot _ = True
 idxWithin (Itv (Just lo) (Just hi)) len =
   lo >= 0 && toInteger hi < toInteger len
 idxWithin _ _ = False
-
--- Keep the import used for older GHC/containers versions where foldl' is useful.
-_unusedFoldl :: [a] -> a -> (a -> a -> a) -> a
-_unusedFoldl xs z f = foldl' f z xs

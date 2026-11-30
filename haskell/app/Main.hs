@@ -120,6 +120,38 @@ checkCfg = do
       assertEq "cfg p2 y" (toInterval 3) (get 2 "y")
       TIO.putStrLn "cfg: ok"
 
+checkWiden :: IO ()
+checkWiden = do
+  let old = Itv (Just 0) (Just 1)
+      new = Itv (Just 1) (Just 2)
+      w = widen old new
+  assertEq "widen" (Itv (Just 0) (Just 4)) w
+  assertEq "widen contains old" True (ble old w)
+  assertEq "widen contains new" True (ble new w)
+  let down = widen (Itv (Just 5) (Just 10)) (Itv (Just 3) (Just 11))
+  assertEq "widen down contains old" True (ble (Itv (Just 5) (Just 10)) down)
+  assertEq "widen down contains new" True (ble (Itv (Just 3) (Just 11)) down)
+  let p =
+        Program
+          []
+          ( Seq
+              (Assign 0 "i" (Const 0))
+              (While 1 (Cmp Lt (Var "i") (Const 3)) (Assign 2 "i" (Add (Var "i") (Const 1))))
+          )
+      lengths _ = 0
+      vars = ["i"]
+      arrays = [] :: [Int]
+  case analyze lengths vars arrays 1000 p of
+    Left err -> do
+      TIO.hPutStrLn stderr ("widened loop failed: " <> T.pack err)
+      exitFailure
+    Right states ->
+      case M.lookup 1 states of
+        Nothing -> do
+          TIO.hPutStrLn stderr "widened loop has no header state"
+          exitFailure
+        Just _ -> TIO.putStrLn "widen: ok"
+
 checkSha :: IO ()
 checkSha = do
   let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -166,7 +198,7 @@ main :: IO ()
 main = do
   args <- getArgs
   case args of
-    ["--selftest"] -> checkSha *> checkTyped *> checkTransfer *> checkCfg *> exitSuccess
+    ["--selftest"] -> checkSha *> checkTyped *> checkTransfer *> checkCfg *> checkWiden *> exitSuccess
     [path, expected] -> checkAst path (T.pack expected) *> exitSuccess
     _ -> do
       TIO.hPutStrLn stderr "usage: certcore-ast-check <ast.json> <expected-sha256>"
