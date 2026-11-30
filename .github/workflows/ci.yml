@@ -191,6 +191,10 @@ jobs:
       - name: Product domain
         run: lake env lean lean/Tests/Product.lean
 
+      # Finite flat label carrier (M9.1).
+      - name: Flat labels
+        run: lake env lean lean/Tests/Label.lean
+
       # End-to-end CLI on the golden pair (M4.5b).
       - name: CLI accepts golden pair
         run: |

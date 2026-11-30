@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M6 complete — product combinator.** M5 is tagged `m5`. T6 is proved for `D₁ × D₂`; `Check.lean` is unchanged; the isolated-precision pair test passes. |
+| Status | **M9 in progress — M9.1 flat labels.** M6 is tagged `m6`; T6 and the product conjunction rule are proved. M9.1 adds the finite flat label carrier and equality-based inclusion. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -41,6 +41,7 @@ $ lake env lean lean/CertCore/Audit.lean    # trusted axiom audit incl. check_so
 | `lean/CertCore/Semantics.lean` | syntax, state, `eval`, `compile`, `step`, `run`/`Safe`, `edges`, `CFG.WF`/`compile_wf`, `step_edge`, `Program.WF`/`compileChecked` (M1.2–M1.8), T1/T2 proved (M1.9–M1.10) | **yes** |
 | `lean/CertCore/Domain.lean` | `CertDomain` interface, combinators | **yes** (M2, M6) |
 | `lean/CertCore/Product.lean` | componentwise product `CertDomain`, T6 | **yes** (M6) |
+| `lean/CertCore/Label.lean` | finite flat label carrier, equality inclusion | **yes** (M9.1) |
 | `lean/CertCore/Domain/Interval.lean` | interval value type, membership, inclusion/T4a, join/T4b and top (M2.1–M2.5) | **yes** |
 | `lean/CertCore/Domain/IntervalTransfer.lean` | checked endpoint arithmetic (`add`/`sub`), T4c (M2.6) | **yes** |
 | `lean/CertCore/Domain/IntervalArrays.lean` | abstract array state, `lenInterval`, `idxWithin` and its soundness (M2.7) | **yes** |
@@ -99,6 +100,7 @@ and the audit command above.
 - [`docs/M6.md`](docs/M6.md) — product combinator, T6 and isolated-precision test
 - [`docs/M6-review.md`](docs/M6-review.md) — interim M6 review: T6, zero Check diff and product-entailment precision
 - [`docs/M6-fixes.md`](docs/M6-fixes.md) — structural product conjunction and verification
+- [`docs/M9.1.md`](docs/M9.1.md) — finite flat label carrier and equality inclusion
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

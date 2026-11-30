@@ -6,6 +6,7 @@ import CertCore.Domain.IntervalTransfer
 import CertCore.Domain.IntervalArrays
 import CertCore.Domain.IntervalInstance
 import CertCore.Product
+import CertCore.Label
 import CertCore.Cert
 import CertCore.Json
 import CertCore.CertJson

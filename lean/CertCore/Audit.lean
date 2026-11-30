@@ -2,6 +2,7 @@ import CertCore.Domain.IntervalInstance
 import CertCore.Proofs
 import CertCore.CertDecode
 import CertCore.Product
+import CertCore.Label
 
 /-!
 # `CertCore.Audit` — trusted
@@ -82,6 +83,11 @@ namespace CertCore
 #print axioms Product.product_transfer_sound
 #print axioms Product.product_join_sound
 #print axioms Product.productDomain
+
+/-! ## M9.1: flat label carrier -/
+
+#print axioms Flat.ble_sound
+#print axioms Flat.labels_length
 
 /-! ## M4.3: T10 decoder soundness -/
 

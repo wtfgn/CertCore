@@ -23,6 +23,7 @@ already fixed.
 | CLI | `Cli.lean` (M4.5b) | Parses `.imp`, decodes/binds the certificate, checks the hash and invokes the verified checker; exit codes 0/1/2. |
 | Checker + generic soundness proof | `Check.lean`, `Proofs.lean` (M3) | Produces the verdict and proves T5. |
 | Product combinator | `Product.lean` (M6) | Componentwise product `CertDomain`; T6 fields; no checker special case. |
+| Flat label carrier | `Label.lean` (M9.1) | Finite labels; equality-based inclusion. |
 | The `#print axioms` audit | `Audit.lean` (M1/M2/F1/M3.7/M4.3) | Evidence that the proof rests on nothing extra; CI fails on `Classical.choice`/`sorryAx`. |
 
 ## Outside the trusted base
