@@ -18,6 +18,15 @@ analyzer, which would blur the trust boundary.
 
 Raw CSV is a deliverable and is checked in under `bench/results/`. The plot is
 reproducible from the CSV alone; no notebook state, no manual steps.
+## M9.5 label depth
+
+```console
+$ python bench/run_label_depth.py
+```
+
+Runs the golden program at depth 0/1/2, checks each certificate, and writes
+`results/labels.csv`.
+
 ## M5.7 differential
 
 ```console

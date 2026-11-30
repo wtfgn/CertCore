@@ -72,8 +72,8 @@ def haltState : Certificate D.Abs :=
     [ { point := 1, label := 0, state := some topState } ]
 
 #guard !badLabels.wellFormed p0
-#guard !labelsTwo.wellFormed p0
-#guard !(check D p0 labelsTwo).isOk
+#guard labelsTwo.wellFormed p0
+#guard (check D p0 labelsTwo).isOk
 #guard !badEntryPoint.wellFormed p0
 #guard !badEntryLabel.wellFormed p0
 #guard !badSize.wellFormed p0

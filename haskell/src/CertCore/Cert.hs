@@ -2,6 +2,7 @@
 
 module CertCore.Cert
   ( emitCertificate
+  , emitCertificateAt
   , certificateText
   ) where
 
@@ -93,22 +94,22 @@ stateJson vars arrays a
     vf = varsFields vars a
     mf = memFields arrays a
 
-pointStateJson :: Integer -> Text -> Text
-pointStateJson p st =
+pointStateJson :: Integer -> Integer -> Text -> Text
+pointStateJson p label st =
   jsonObject
     [ ("point", jsonInt p)
-    , ("label", jsonInt 0)
+    , ("label", jsonInt label)
     , ("state", st)
     ]
 
-certificateText :: Program -> M.Map Integer Abs -> Text
-certificateText p states =
+certificateText :: Program -> M.Map Integer Abs -> Int -> Text
+certificateText p states depth =
   jsonObject
     [ ("format", jsonQuote "certcore/1")
     , ("program_hash", jsonQuote (sha256Hex (TE.encodeUtf8 (renderProgram p))))
     , ("domain", jsonObject [("kind", jsonQuote "interval")])
-    , ("labels", jsonObject [("kind", jsonQuote "flat"), ("size", jsonInt 1), ("scheme", jsonQuote "none")])
-    , ("entry", pointStateJson entryPoint (stateJson vars arrays entryState))
+    , ("labels", jsonObject [("kind", jsonQuote "flat"), ("size", jsonInt nLabels), ("scheme", jsonQuote scheme)])
+    , ("entry", pointStateJson entryPoint 0 (stateJson vars arrays entryState))
     , ("states", jsonArray stateRows)
     ]
   where
@@ -119,14 +120,20 @@ certificateText p states =
     vars = programVars p
     arrays = [0 .. length (programArrays p) - 1]
     entryState = M.findWithDefault (initAbs vars arrays) entryPoint states
+    nLabels = 2 ^ depth
+    scheme = if depth == 0 then "none" else "branch-history"
     stateRows =
-      [ pointStateJson p' (stateJson vars arrays a)
+      [ pointStateJson p' l (stateJson vars arrays a)
       | p' <- [0 .. toInteger (points - 1)]
-      , p' /= entryPoint
+      , l <- [0 .. toInteger (nLabels - 1)]
       , p' /= halt
+      , p' /= entryPoint || l /= 0
       , Just a <- [M.lookup p' states]
       , not (absTop vars arrays a)
       ]
 
 emitCertificate :: Program -> M.Map Integer Abs -> Text
-emitCertificate = certificateText
+emitCertificate p states = certificateText p states 0
+
+emitCertificateAt :: Program -> M.Map Integer Abs -> Int -> Text
+emitCertificateAt = certificateText

@@ -265,7 +265,7 @@ def decodeStates (p : Program) (points labels : Nat)
   | _ => bad "states is not an array"
 
 /-- Decode the `labels` descriptor. v1 allows the flat none scheme and exact
-branch-history depths; the M3 checker still rejects labels > 1 until M9.3. -/
+branch-history depths; M9.5 admits 1 (none) or 2..64 (branch). -/
 def decodeLabels (j : JValue) : Result Nat :=
   match asObject? j with
   | none => bad "labels is not an object"
@@ -282,7 +282,8 @@ def decodeLabels (j : JValue) : Result Nat :=
               if strEq scheme "none" then .ok 1
               else bad "scheme must be none for size 1"
             else
-              bad "M3 decoder supports only the flat one-label scheme"
+              if strEq scheme "branch-history" then .ok size
+              else bad "scheme must be branch-history for size > 1"
         | .error e, _, _ => .error e
         | _, .error e, _ => .error e
         | _, _, .error e => .error e

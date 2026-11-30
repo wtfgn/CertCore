@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M9 in progress — M9.4 label product.** M9.1 adds flat labels, M9.2 the instrumented step, M9.3 closes T9, and M9.4 builds `D × Flat(K)` from the M6 combinator. Label routing/depth is M9.5. |
+| Status | **M9 in progress — M9.5 label depth.** M9.1–M9.4 add flat labels, the instrumented step, T9, and `D × Flat(K)`; M9.5 adds `--depth 0|1|2` and records 1/2/4-label certificate sizes. Path-sensitive routing is still M9.6. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -106,6 +106,7 @@ and the audit command above.
 - [`docs/M9.2.md`](docs/M9.2.md) — branch-history instrumented step and T9 lemmas
 - [`docs/M9.3.md`](docs/M9.3.md) — T9 label simulation, projection/lift/errors
 - [`docs/M9.4.md`](docs/M9.4.md) — `D × Flat(K)` instance and routing boundary
+- [`docs/M9.5.md`](docs/M9.5.md) — depth flag, certificate sizes and routing boundary
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

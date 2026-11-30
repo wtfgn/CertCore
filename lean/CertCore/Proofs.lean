@@ -83,9 +83,7 @@ theorem wellFormed_entry_label {Abs : Type} {p : Program} {cert : Certificate Ab
   have h' := h
   simp only [Certificate.wellFormed, Bool.and_eq_true, Nat.blt_eq,
     decide_eq_true_eq] at h'
-  have hlabels : cert.labels = 1 := h'.1.1.1.1.1.1
-  have hlt : cert.entry.label < cert.labels := h'.1.1.1.1.2
-  omega
+  exact h'.1.1.1.1.2
 
 theorem wellFormed_entry_point {Abs : Type} {p : Program} {cert : Certificate Abs}
     (h : cert.wellFormed p = true) : cert.entry.point = p.entry := by

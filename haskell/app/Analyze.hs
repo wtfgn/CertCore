@@ -3,7 +3,7 @@
 module Main (main) where
 
 import CertCore.Ast (Program (..), parseProgram)
-import CertCore.Cert (emitCertificate)
+import CertCore.Cert (emitCertificateAt)
 import CertCore.Cfg (analyze, programVars)
 import CertCore.Json (parseJson)
 import qualified Data.ByteString as BS
@@ -11,22 +11,27 @@ import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
 import qualified Data.Text.IO as TIO
 import System.Environment (getArgs)
-import System.Exit (exitFailure, exitSuccess)
+import System.Exit (exitFailure)
 import System.IO (stderr)
+import Text.Read (readMaybe)
 
 main :: IO ()
 main = do
   args <- getArgs
   case args of
-    [astPath, certPath] -> run astPath certPath *> exitSuccess
-    _ -> do
-      TIO.hPutStrLn (errorHandle) "usage: certcore-analyze <program.ast.json> <cert.json>"
-      exitFailure
+    [astPath, certPath] -> run astPath certPath 0
+    ["--depth", d, astPath, certPath] ->
+      case readMaybe d :: Maybe Int of
+        Just depth | depth >= 0 && depth <= 2 -> run astPath certPath depth
+        _ -> usage
+    _ -> usage
   where
-    errorHandle = undefined
+    usage = do
+      TIO.hPutStrLn stderr "usage: certcore-analyze [--depth 0|1|2] <program.ast.json> <cert.json>"
+      exitFailure
 
-run :: FilePath -> FilePath -> IO ()
-run astPath certPath = do
+run :: FilePath -> FilePath -> Int -> IO ()
+run astPath certPath depth = do
   bytes <- BS.readFile astPath
   case TE.decodeUtf8' bytes of
     Left err -> do
@@ -50,4 +55,4 @@ run astPath certPath = do
                 Left err -> do
                   TIO.hPutStrLn stderr ("analysis failed: " <> T.pack err)
                   exitFailure
-                Right states -> TIO.writeFile certPath (emitCertificate p states)
+                Right states -> TIO.writeFile certPath (emitCertificateAt p states depth)

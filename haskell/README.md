@@ -65,5 +65,6 @@ kind) with a schema error and exit 1, and accepts
 
 ## Next
 
+M9.5 adds `certcore-analyze --depth 0|1|2` for 1/2/4-label certificates.
 M5 is complete. The wire contract is [`../docs/ast-json.md`](../docs/ast-json.md);
 the emitter is `certcore ast`.
