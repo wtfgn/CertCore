@@ -19,7 +19,7 @@ path. This document turns the review findings into concrete follow-up work.
 | ID | Finding | Priority | Work | Blocking? |
 |---|---|---|---|---|
 | **M9-F1A** | M9-F1/F3 | High | Put a real labelled product on the checker/analyzer path, or permanently narrow C3 | Paper claim only |
-| **M9-F4A** | M9-F4 | Medium | Randomized label-aware differential (Haskell vs Lean, depths 0/1/2) | No |
+| **M9-F4A** | M9-F4 | Medium | Randomized/template label-aware differential (Haskell vs Lean, depths 0/1/2) — **implemented** | No |
 | **M9-F7A** | M9-F7 | Low | Label-aware repair (`certcore-repair --depth`) | No |
 | **M9-F6A** | M9-F6 | Low | Entry-label/`bot`/reachability contract tests and docs | No |
 | **M9-F5A** | M9-F5 | Low | Clarify/clean the demo’s top-producing input path | No |
@@ -96,7 +96,12 @@ follow-up.
 
 ---
 
-## 3. M9-F4A — label-aware differential
+## 3. M9-F4A — label-aware differential (implemented)
+
+Implemented in [`M9-F4A.md`](M9-F4A.md): `bench/diff_labels.py` runs one- and
+two-branch templates at depths 0/1/2 and requires the expected accept/reject
+verdicts. Current run: 50 cases, seed 2026. The broader randomized-IMP work
+below remains a useful extension.
 
 ### Problem
 

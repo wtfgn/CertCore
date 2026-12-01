@@ -18,6 +18,15 @@ analyzer, which would blur the trust boundary.
 
 Raw CSV is a deliverable and is checked in under `bench/results/`. The plot is
 reproducible from the CSV alone; no notebook state, no manual steps.
+## F4A label-aware differential
+
+```console
+$ python bench/diff_labels.py --count 20 --seed 2026
+```
+
+Generates one- and two-branch templates at depths 0/1/2, analyzes with Haskell
+and checks with Lean. Writes `results/labels_diff.csv`.
+
 ## M9.6 label-aware demo
 
 ```console
