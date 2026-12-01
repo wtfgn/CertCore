@@ -1,0 +1,43 @@
+program,family,depth,labels,diagnostic,category,explanation
+loop-lower,loops,0,1,reject: safety point=2 label=0 detail=safety predicate not entailed,loop-widening,Interval widening/join loses the loop counter relation needed by the assertion.
+loop-lower,loops,1,2,reject: safety point=2 label=1 detail=safety predicate not entailed,loop-widening,Interval widening/join loses the loop counter relation needed by the assertion.
+loop-lower,loops,2,4,reject: edge point=1 label=0 detail=target state is bot,label-guard-bot,"At depth 2 the guard outcome is label-specific and infeasible; transfer to the exit/arm is bot, which the checker rejects."
+loop-exact,loops,0,1,reject: safety point=2 label=0 detail=safety predicate not entailed,loop-widening,Interval widening/join loses the loop counter relation needed by the assertion.
+loop-exact,loops,1,2,reject: safety point=2 label=1 detail=safety predicate not entailed,loop-widening,Interval widening/join loses the loop counter relation needed by the assertion.
+loop-exact,loops,2,4,reject: edge point=1 label=0 detail=target state is bot,label-guard-bot,"At depth 2 the guard outcome is label-specific and infeasible; transfer to the exit/arm is bot, which the checker rejects."
+loop-upper,loops,0,1,reject: safety point=2 label=0 detail=safety predicate not entailed,loop-widening,Interval widening/join loses the loop counter relation needed by the assertion.
+loop-upper,loops,1,2,reject: safety point=2 label=1 detail=safety predicate not entailed,loop-widening,Interval widening/join loses the loop counter relation needed by the assertion.
+loop-upper,loops,2,4,reject: edge point=1 label=0 detail=target state is bot,label-guard-bot,"At depth 2 the guard outcome is label-specific and infeasible; transfer to the exit/arm is bot, which the checker rejects."
+loop-down,loops,0,1,reject: safety point=2 label=0 detail=safety predicate not entailed,loop-widening,Interval widening/join loses the loop counter relation needed by the assertion.
+loop-down,loops,1,2,reject: safety point=2 label=1 detail=safety predicate not entailed,loop-widening,Interval widening/join loses the loop counter relation needed by the assertion.
+loop-down,loops,2,4,reject: edge point=1 label=0 detail=target state is bot,label-guard-bot,"At depth 2 the guard outcome is label-specific and infeasible; transfer to the exit/arm is bot, which the checker rejects."
+loop-div,loops,0,1,reject: safety point=4 label=0 detail=safety predicate not entailed,loop-widening,Interval widening/join loses the loop counter relation needed by the assertion.
+loop-div,loops,1,2,reject: safety point=4 label=1 detail=safety predicate not entailed,loop-widening,Interval widening/join loses the loop counter relation needed by the assertion.
+loop-div,loops,2,4,reject: edge point=2 label=0 detail=target state is bot,label-guard-bot,"At depth 2 the guard outcome is label-specific and infeasible; transfer to the exit/arm is bot, which the checker rejects."
+array-read-store,arrays,0,1,reject: safety point=2 label=0 detail=safety predicate not entailed,array-content-loss,storeAbsOn sets the whole array to top; the subsequent read loses a[0]=7.
+array-read-store,arrays,1,2,reject: safety point=2 label=0 detail=safety predicate not entailed,array-content-loss,storeAbsOn sets the whole array to top; the subsequent read loses a[0]=7.
+array-read-store,arrays,2,4,reject: safety point=2 label=0 detail=safety predicate not entailed,array-content-loss,storeAbsOn sets the whole array to top; the subsequent read loses a[0]=7.
+array-loop,arrays,0,1,reject: safety point=3 label=0 detail=safety predicate not entailed,array-content-loss,"Array store/read is top, so the loop invariant and array contents are lost."
+array-loop,arrays,1,2,reject: safety point=3 label=1 detail=safety predicate not entailed,array-content-loss,"Array store/read is top, so the loop invariant and array contents are lost."
+array-loop,arrays,2,4,reject: edge point=1 label=0 detail=target state is bot,label-guard-bot,"At depth 2 the guard outcome is label-specific and infeasible; transfer to the exit/arm is bot, which the checker rejects."
+if-one,path-sensitive,0,1,reject: safety point=5 label=0 detail=safety predicate not entailed,branch-join,"Depth 0 joins x∈[1,2], which does not entail x==1 || x==2; depth 1/2 split it."
+if-two-demo,path-sensitive,0,1,reject: safety point=7 label=0 detail=safety predicate not entailed,branch-join,Depth 0/1 lose the two-branch path history; depth 2 keeps four labels and accepts.
+if-two-demo,path-sensitive,1,2,reject: safety point=7 label=1 detail=safety predicate not entailed,branch-join,Depth 0/1 lose the two-branch path history; depth 2 keeps four labels and accepts.
+if-bot-arm,path-sensitive,0,1,reject: edge point=1 label=0 detail=target state is bot,infeasible-branch-bot,The infeasible arm's target is bot; the checker rejects an edge into an explicit bot cell.
+if-bot-arm,path-sensitive,1,2,reject: edge point=1 label=0 detail=target state is bot,infeasible-branch-bot,The infeasible arm's target is bot; the checker rejects an edge into an explicit bot cell.
+if-bot-arm,path-sensitive,2,4,reject: edge point=1 label=0 detail=target state is bot,infeasible-branch-bot,The infeasible arm's target is bot; the checker rejects an edge into an explicit bot cell.
+sum-lower,kernels,0,1,reject: safety point=3 label=0 detail=safety predicate not entailed,loop-widening,The loop accumulator relation is lost to widening; depth 2 additionally hits the label bot-edge case.
+sum-lower,kernels,1,2,reject: safety point=3 label=1 detail=safety predicate not entailed,loop-widening,The loop accumulator relation is lost to widening; depth 2 additionally hits the label bot-edge case.
+sum-lower,kernels,2,4,reject: edge point=2 label=0 detail=target state is bot,label-guard-bot,"At depth 2 the guard outcome is label-specific and infeasible; transfer to the exit/arm is bot, which the checker rejects."
+sum-exact,kernels,0,1,reject: safety point=3 label=0 detail=safety predicate not entailed,loop-widening,The loop accumulator relation is lost to widening; depth 2 additionally hits the label bot-edge case.
+sum-exact,kernels,1,2,reject: safety point=3 label=1 detail=safety predicate not entailed,loop-widening,The loop accumulator relation is lost to widening; depth 2 additionally hits the label bot-edge case.
+sum-exact,kernels,2,4,reject: edge point=2 label=0 detail=target state is bot,label-guard-bot,"At depth 2 the guard outcome is label-specific and infeasible; transfer to the exit/arm is bot, which the checker rejects."
+gcd,kernels,0,1,reject: safety point=4 label=0 detail=safety predicate not entailed,loop-mul-div-precision,Multiplication is top and the loop loses the Euclid invariant; depth 2 additionally hits a label bot-edge.
+gcd,kernels,1,2,reject: safety point=4 label=1 detail=safety predicate not entailed,loop-mul-div-precision,Multiplication is top and the loop loses the Euclid invariant; depth 2 additionally hits a label bot-edge.
+gcd,kernels,2,4,reject: edge point=2 label=0 detail=target state is bot,label-guard-bot,"At depth 2 the guard outcome is label-specific and infeasible; transfer to the exit/arm is bot, which the checker rejects."
+abs,kernels,0,1,reject: edge point=1 label=0 detail=target state is bot,infeasible-branch-bot,The infeasible arm's target is bot; the checker rejects an edge into an explicit bot cell.
+abs,kernels,1,2,reject: edge point=1 label=0 detail=target state is bot,infeasible-branch-bot,The infeasible arm's target is bot; the checker rejects an edge into an explicit bot cell.
+abs,kernels,2,4,reject: edge point=1 label=0 detail=target state is bot,infeasible-branch-bot,The infeasible arm's target is bot; the checker rejects an edge into an explicit bot cell.
+array-sum,kernels,0,1,reject: safety point=3 label=0 detail=safety predicate not entailed,array-content-loss,"Array store/read is top, so the loop invariant and array contents are lost."
+array-sum,kernels,1,2,reject: safety point=3 label=1 detail=safety predicate not entailed,array-content-loss,"Array store/read is top, so the loop invariant and array contents are lost."
+array-sum,kernels,2,4,reject: edge point=1 label=0 detail=target state is bot,label-guard-bot,"At depth 2 the guard outcome is label-specific and infeasible; transfer to the exit/arm is bot, which the checker rejects."

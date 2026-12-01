@@ -357,5 +357,8 @@ jobs:
       - name: M10.4 frontier plot
         run: python bench/plot_frontier.py
 
+      - name: M10.5 failure analysis
+        run: python bench/analyze_failures.py
+
       - name: Repair success case
         run: cabal --project-dir=haskell run certcore-repair --offline -- examples/repair-edge.imp examples/repair-edge.ast.json scratch/g2-repair.cert.json

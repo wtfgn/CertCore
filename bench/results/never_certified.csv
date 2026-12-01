@@ -1,0 +1,14 @@
+name,family,expected_safety,rationale,arrays,depth_target
+loop-lower,loops,safe,loop counter stays non-negative,none,0
+loop-exact,loops,safe,counter reaches 3,none,0
+loop-upper,loops,safe,counter does not exceed 5,none,0
+loop-down,loops,safe,descending loop reaches zero,none,0
+loop-div,loops,safe,divisor stays in 1..4,none,0
+array-read-store,arrays,safe,stored 7 is read back,a[2],0
+array-loop,arrays,safe,indices 0 and 1 are in bounds,a[2],0
+if-bot-arm,path-sensitive,safe,true arm x<0 is infeasible from x=0; else proves x=0,none,0
+sum-lower,kernels,safe,sum of 0..2 is non-negative,none,0
+sum-exact,kernels,safe,sum of 0..2 is 3,none,0
+gcd,kernels,safe,"Euclid terminates at a=4, b=0",none,0
+abs,kernels,safe,absolute value of -5 is non-negative,none,0
+array-sum,kernels,safe,sum of stored values 0..2 is non-negative,a[3],0

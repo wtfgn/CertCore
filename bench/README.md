@@ -18,6 +18,15 @@ analyzer, which would blur the trust boundary.
 
 Raw CSV is a deliverable and is checked in under `bench/results/`. The plot is
 reproducible from the CSV alone; no notebook state, no manual steps.
+## M10.5 failure analysis
+
+```console
+$ python bench/analyze_failures.py
+```
+
+Explains every rejected-safe frontier row and lists the 13 never-certified safe
+programs; writes `results/failures.csv` and `results/never_certified.csv`.
+
 ## M10.4 frontier plot
 
 ```console
