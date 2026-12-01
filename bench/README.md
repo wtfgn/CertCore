@@ -82,6 +82,15 @@ $ python bench/run_frontier.py
 Runs analyzer → checker over all 30 programs at depths 0/1/2; writes
 `results/frontier.csv` with verdicts, bytes and wall-clock times.
 
+## M12.3 demo
+
+```console
+$ python bench/demo.py
+```
+
+Deterministic accept/mutate/reject/audit/frontier demo; transcript in
+`docs/demo.md`.
+
 ## M10.1 benchmark suite
 
 ```console

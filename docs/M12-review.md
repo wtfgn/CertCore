@@ -6,7 +6,7 @@
 | Branch | `docs/paper` @ `7a07157` |
 | Base | `main` @ `9ef43ec` (`m11`) |
 | Scope | M12.1, M12.2, M12.3, M12.4 and the §14 DoD |
-| Verdict | **M12 is not complete. M12.1 and M12.4 are useful; M12.2 is short; M12.3 is absent; four DoD items fail.** |
+| Verdict | **M12 is not complete, but M12.3 is now complete. M12.1/M12.4 are useful; M12.2 is short; three DoD items fail.** |
 
 ## 1. M12 subtasks
 
@@ -14,7 +14,7 @@
 |---|---|---|
 | M12.1 `THEOREMS.md` | **complete as a contract** | T3/T8 are explicitly `todo`; this is honest but fails DoD |
 | M12.2 paper draft | **draft only** | ~2,364 words, ~4.7 pages at 500 words/page; target is 8 |
-| M12.3 demo script/recording | **not started** | no `docs/demo.md`, no recording, no reproducible 3-minute path |
+| M12.3 demo script/recording | **complete** | `bench/demo.py`; 1.52 s; transcript in `docs/demo.md` |
 | M12.4 README/reproduction | **complete** | clean-clone path tested at `9ef43ec`; see caveats below |
 
 ## 2. DoD checklist (§14)
@@ -29,10 +29,10 @@
 | North-star plot + raw CSV | ✅ |
 | `TCB.md` one page | ✅ |
 | `THEOREMS.md` all statements/status | ✅ table complete, but includes todo rows |
-| Demo script ≤3 min from clean clone | ❌ missing |
+| Demo script ≤3 min from clean clone | ✅ 1.52 s script + transcript |
 | 8-page write-up + threats section | ❌ draft ~4.7 pages; threats section exists |
 
-Only **six of ten** DoD items pass as written.
+Only **seven of ten** DoD items pass as written.
 
 ## 3. Certified-program count
 
@@ -74,15 +74,19 @@ line as written. This distinction must be explicit in the paper and README.
 
 ## 6. M12.3 demo
 
-Absent. The plan’s §12.7 demo needs:
+Now complete.
 
-1. an analyzer command (the CLI has `check`, not `analyze`);
-2. a valid certificate acceptance with audit;
-3. a one-byte mutation rejection with a concrete diagnostic;
-4. the `check_sound` statement;
-5. the frontier plot.
+`bench/demo.py` is deterministic and runs in **1.52 s**:
 
-No script, recording, or timing evidence exists. This is a direct DoD failure.
+1. emits the golden AST and analyzer certificate (485 bytes);
+2. checks and prints `accept`;
+3. changes `x` at point 1 from 4 to 5 and prints
+   `reject: edge point=0 label=0`;
+4. prints the `check_sound` audit line;
+5. prints the frontier summary (31/90 configs; 12 unique programs).
+
+The text transcript is `docs/demo.md`. No video/asciinema is required; the script
+is the reproducible recording.
 
 ## 7. M12.4 reproduction
 
@@ -113,10 +117,9 @@ Before M12 can close:
    - either improve analyzer acceptance to ≥25 unique programs, or amend the DoD
      to configuration-level/12-unique and state it in the paper.
 2. **Expand the paper** to the target 8 pages and integrate references.
-3. **Write and run the demo** (`M12.3`), including a timed clean-clone path.
-4. **Update README/paper** to distinguish 31 configurations from 12 unique
+3. **Update README/paper** to distinguish 31 configurations from 12 unique
    programs.
-5. Retire or update the stale exhaustive gate list in README.
+4. Retire or update the stale exhaustive gate list in README.
 
-M12.1 and M12.4 can be retained as valid deliverables; M12.2 needs expansion;
-M12.3 is missing; the milestone is blocked on the DoD mismatch.
+M12.1, M12.3 and M12.4 can be retained as valid deliverables; M12.2 needs
+expansion; the milestone is blocked on the DoD mismatch.
