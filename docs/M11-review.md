@@ -10,7 +10,7 @@
 | Tests | ✅ 40/40 |
 | Mutation fuzz | ✅ 10,000; 0 accepts; 0 crashes |
 | Axiom gate | ✅ `check_sound` = `[propext, Quot.sound]` |
-| Verdict | **M11 exit conditions met.** M11.3 is explicitly open; do not call all five subtasks complete. |
+| Verdict | **M11 exit conditions met; M11.3 closed by measurement as a no-change decision.** |
 
 ## 1. What M11 delivered
 
@@ -18,7 +18,7 @@
 |---|---|---|
 | M11.1 fuzz triage | **complete** | `triage_mutations.py`; 0 accepts / 0 crashes; no regression entries |
 | M11.2 adversarial decoder | **complete for the listed shapes** | `Tests/AdversarialDecode.lean`; 12 hostile cases rejected |
-| M11.3 `ble` performance | **open / deferred** | assessment only; no `UInt64` change and no before/after benchmark |
+| M11.3 `ble` performance | **complete as no-change decision** | compiled benchmark; ~1.1 ns/check; inline trial slower; no `UInt64` refactor |
 | M11.4 axiom audit in CI | **complete** | exact `check_sound` footprint gate |
 | M11.5 TCB finalized | **complete** | `docs/TCB.md` now includes `isBot`, bot-edge rule, `check-batch` |
 
@@ -68,18 +68,24 @@ as a format property, not as a tested cycle check.
 
 ## 4. M11.3 — performance
 
-Not implemented.
+Closed as an evidence-based no-change decision.
+
+Compiled Lean benchmark, 50M calls × 5 runs, median ns/check:
+
+| Variant | `ble` | `bleAbs` |
+|---|---:|---:|
+| Before | 1.1337 | 1.1184 |
+| Control (rebuilt, same code) | 1.1282 | 1.1084 |
+| `@[inline]` trial | 1.8559 | 1.3738 |
+
+The inline trial was slower and was reverted. The before/control medians agree
+within ~0.5%, so the current endpoint path is stable at ~1.1 ns/check.
 
 - `I32` is `Int` + range proof; `ble` compares `I32.val` endpoints.
 - A `UInt64` refactor would touch `I32` construction, arithmetic proofs,
   interval endpoint proofs, transfer/array proofs, fixtures and audit.
-- No profiling shows `bleAbs` dominating; M10.4 checker medians are flat while
-  labels grow.
-- There is no before/after number because there is no change.
-
-**This is the main open M11 item.** It is excluded from the M11 exit sentence
-(“zero accepted mutations; zero crashes; CI axiom footprint; TCB complete”), but
-it is still a roadmap subtask.
+- No measured hotspot justifies that refactor; M10.4 checker medians are flat.
+- Raw data: `bench/results/ble_before.csv`, `ble_control.csv`, `ble_after.csv`.
 
 ## 5. M11.4 — axiom audit in CI
 
@@ -137,16 +143,12 @@ Lean tests: **40/40**. No CI changes were made in this review.
 
 ## 8. Verdict and recommendation
 
-**M11 exit is met; M11.3 is not.** That distinction should be kept in the
-README/tag text.
+**M11 exit is met; M11.3 is closed by measurement as a no-change decision.**
 
 Recommended:
 
-1. Merge/tag M11 as **hardening exit met, performance open**.
-2. Before the C4 write-up, either close M11.3 with real before/after numbers or
-   explicitly defer it to a post-artifact performance note.
-3. Add the true array-heavy adversarial case and, if the fuzzer becomes
+1. Commit the M11.3 benchmark/no-change record separately from the M11 hardening tag.
+2. Add the true array-heavy adversarial case and, if the fuzzer becomes
    long-running, automatic accepted/crash capture.
-
-Do not claim “all M11 subtasks complete” while M11.3 has no implementation or
-measurement.
+3. Keep the `UInt64` refactor out unless a future full-checker profile shows
+   endpoint comparison dominating; the current path is ~1.1 ns/check.

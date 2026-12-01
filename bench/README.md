@@ -18,7 +18,7 @@ analyzer, which would blur the trust boundary.
 
 Raw CSV is a deliverable and is checked in under `bench/results/`. The plot is
 reproducible from the CSV alone; no notebook state, no manual steps.
-## M11.1 mutation triage
+## M11.3 ble benchmark\n\n```console\n$ lake build certcore-bench\n$ python bench/bench_ble.py --runs 5 --n 50000000 --label before\n```\n\nWrites `results/ble_before.csv`; the inline trial is retained as\n`results/ble_after.csv`.\n\n## M11.1 mutation triage
 
 ```console
 $ python bench/triage_mutations.py

@@ -17,3 +17,8 @@ name = "CertCore"
 [[lean_exe]]
 name = "certcore"
 root = "CertCore.Cli"
+
+# M11.3 compiled microbenchmark; not part of the trusted checker.
+[[lean_exe]]
+name = "certcore-bench"
+root = "CertCore.Bench"
