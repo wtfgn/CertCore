@@ -155,6 +155,25 @@ Untrusted:
 A bug outside the boundary can cause a rejection or a bad candidate, not an
 accepted unsafe program, assuming the trusted theorem and its assumptions hold.
 
+### 2.6 What the kernel does not do
+
+The kernel does not find invariants, widen loops, infer array contents, or
+search for disjunctions. It does not know that a predicate is the “intended”
+one; it only checks that the claimed map is inductive and entails the safety
+obligations. This is why the untrusted analyzer can be replaced without
+re-proving the kernel.
+
+The kernel also does not prove that its input program is *meaningful* beyond
+`Program.WF`: dense points, declared arrays, assigned reads and resource bounds.
+The operational semantics is the definition of meaning; a malformed AST is
+rejected rather than assigned a semantics. This is a deliberate boundary, not a
+claim that all source programs are sensible.
+
+Finally, the kernel does not prove that a rejected certificate is *invalid*.
+Rejection can mean a false obligation, a malformed input, or an imprecision in
+the checker's decision procedure. The artifact therefore reports diagnostics,
+not a binary oracle of program safety.
+
 ## 3. Theorems
 
 The contract has ten entries. T1–T6, T8–T10 are in-month; T7 is post-month.
@@ -243,6 +262,30 @@ certifying checker has an adversarial input model even when its analyzer is
 trusted. The decoder additionally has a 12-case adversarial test (M11.2) and a
 10,000-mutation fuzzer (M10.3/M11.1).
 
+### 3.5 What is not proved: T3 and T8
+
+The contract is deliberately visible in the paper, not just the repository. Two
+entries are open.
+
+**T3 (`run_sound`).** The intended statement lifts transfer soundness from one
+step to an arbitrary run: if `s ∈ γ a` and `run n s = some s'`, then
+`s' ∈ γ (transferStar n a)`. The checker's proof uses an internal trace
+invariant, `run_inv`, inside T5. That invariant is sufficient for the checker
+but is not the named theorem. We therefore mark T3 `todo`. A reader should not
+infer T3 from T5 without checking the exact statement.
+
+**T8 (`encode_accepts`).** Soundness alone is satisfied by a checker that rejects
+everything. A usability theorem would say that every genuine inductive invariant
+has a certificate the checker accepts, given an entailment hypothesis. No
+invariant encoder or `encode_accepts` declaration exists; `CertJson.encode` is
+only the wire encoder for a certificate the analyzer already built. T8 is open.
+
+**T7.** The reduced-product theorem is post-month. The product instance exists
+and is proved (T6), but no reduction is claimed.
+
+These gaps are reported as limitations in §5. They do not weaken T5 itself, but
+they limit the paper's completeness claim.
+
 ## 4. Evaluation
 
 ### 4.1 Suite
@@ -283,7 +326,27 @@ causes are interval widening, array content loss and multiplication precision.
 The bot-edge fix improved the frontier from 24 to 31 accepts by accepting
 infeasible label-specific edges only when the transfer is proved empty.
 
-### 4.3 Mutation fuzzing
+### 4.3 Configurations are not programs
+
+The headline “31 accepts” counts **configurations**, not programs. The accepted
+set covers only 12 unique programs:
+
+```text
+abs, arith-add, arith-sub, array-len, array-loop, const-assert,
+div-ok, if-bot-arm, if-one, if-same-value, if-two-demo, max
+```
+
+Eighteen of the 30 programs are not certified at any depth. Ten of those are
+safe programs that no configuration certifies; the remaining eight are the
+intentionally retained unsafe programs. This distinction matters for the DoD
+(which asks for ≥25/30 benchmarks) and for any reader comparing the paper to a
+percentage table.
+
+The depth breakdown is also not monotone per program: `if-one` and
+`if-two-demo` become accepted only at greater depth, while the loop failures
+remain at all depths. A single “accepted at depth 2” number would hide that.
+
+### 4.4 Mutation fuzzing
 
 The M10.3 fuzzer checks 10,000 mutated golden certificates through a
 single-process batch checker:
@@ -296,7 +359,7 @@ The malformed majority is expected from structural/hash mutations. The result
 supports the decoder boundary; it is not a coverage metric for the semantic
 checker. The M11.1 triage gate fails if a future run reports an accept or crash.
 
-### 4.4 `ble` microbenchmark
+### 4.5 `ble` microbenchmark
 
 A compiled Lean benchmark selects bot/singleton/top/wide intervals at runtime
 and calls `ble`/`bleAbs` 50M times per run, 10 runs:
@@ -312,12 +375,51 @@ the comparison could be folded; it is retained only as a superseded experiment.
 We did not port `I32` to `UInt64`: the dynamic path is fast enough, and the port
 would touch the whole arithmetic proof stack.
 
-### 4.5 Verification
+### 4.6 Verification
 
 At tag `m11`: `lake build` 67 jobs, 40/40 Lean tests, the exact `check_sound`
 axiom footprint, and the 10,000-mutation zero-accept/zero-crash result. CI runs
 the suite validator, frontier harness, fuzzer, triage, plot, failure analysis,
 adversarial decoder test and axiom-footprint gate.
+
+### 4.7 Methodology and reproducibility
+
+The measurements are generated by committed scripts under `bench/`, not by a
+notebook. The suite manifest records the semantic expectation and rationale for
+each program; `check_suite.py` verifies the canonical AST fixtures. The frontier
+harness re-runs the analyzer and checker and records verdicts, bytes and times;
+the plot and failure analysis read that CSV. The mutation fuzzer uses the
+single-process batch checker, so 10,000 cases complete in about 1.5 seconds.
+The M12.4 clean-clone test exercised the Lean build, Haskell build and all
+Python gates from a fresh checkout.
+
+This is reproducibility, not statistical rigor. Timings are one run per
+configuration; a paper-quality evaluation would repeat runs on fixed hardware
+and report distributions. The semantic suite labels are manually reviewed, not
+generated by a reference oracle. The fuzzer's zero accepts is evidence over its
+mutation distribution, not a proof over all malformed inputs.
+
+### 4.8 What the frontier says
+
+The depth axis buys **path sensitivity**, not general precision. It moves
+`if-one` and `if-two-demo` from rejected to accepted, but it does not rescue the
+loop, array or GCD cases: their bottleneck is the transfer/widening, not the
+partition. This is consistent with the C3 narrowing: label depth is a routing
+dimension, and a routing dimension can only help when the branch outcome is the
+reason the plain interval loses the proof.
+
+The certificate-size cost is real. Median accepted bytes grow from 491 at depth
+0 to 1,167.5 at depth 2 (about 2.4×), while checker medians stay roughly flat.
+The frontier therefore supports a conditional statement: for branch-sensitive
+programs, a few hundred extra bytes buy a proof; for loop/array programs, they do
+not, because the certified state is already lost before labeling.
+
+This suggests two concrete follow-ups. First, a product of intervals with a
+relational or array-content domain would attack the dominant failure categories
+rather than adding more labels. Second, the bot-edge fix shows that label
+precision can be lost at the **checker** boundary even when the analyzer has the
+right state; future label work should include reachability/bot contracts in the
+certificate, not only analyzer routing.
 
 ## 5. Threats to validity
 
@@ -348,16 +450,74 @@ is evidence for the tested distribution, not a proof of universal robustness.
 **T4 is interval-only.** Product soundness is generic, but no second
 safety-proving domain is evaluated.
 
+**Construction validity.** The 30-program suite is author-selected, not a random
+sample. It deliberately includes pathological arrays, loops and infeasible
+branches, so the accept rate should not be read as representative of real code.
+The unsafe programs are retained to test rejection, not to estimate precision.
+
+**Internal validity.** The Haskell analyzer mirrors the Lean transfer by hand.
+The M5.7 differential test and the M10 frontier reduce the risk of semantic
+drift, but they do not prove the mirror correct. The trusted side re-decodes and
+re-checks every certificate, so drift causes rejection, not an unsafe accept.
+
+**External validity.** The language is small: no procedures, heap, concurrency
+or C. The product theorem is generic, but the evaluation does not instantiate a
+second safety-proving domain. Claims about “abstract interpretation in general”
+would be too strong.
+
+**DoD mismatch.** The project's definition of done asks for ≥25/30 certified
+benchmarks. The measured artifact certifies 12 unique programs (31/90
+configurations). We report the gap instead of redefining the benchmark after the
+fact. The frontier is the intended result; the DoD line is not met as written.
+
+**No baseline comparison.** There is no head-to-head against Verasco, Astrée or a
+production analyzer. Their languages, toolchains and trust boundaries differ;
+the artifact measures certificate size and checker time within CertCore instead.
+
 ## 6. Related work
 
-CertCore follows the certifying-checker tradition: an untrusted producer emits a
-certificate, and a small checker validates it. Abstract interpretation supplies
-the invariant language and transfer functions; product domains and label
-products supply precision; translation validation supplies the discipline of
-checking a candidate rather than trusting the producer. The artifact’s
-distinguishing choice is the **generic `CertDomain` interface plus a
-Mathlib-free Lean kernel**, so the same checker serves interval, product and
-label-carrying instances.
+CertCore follows the proof-carrying-code and certifying-compiler tradition:
+Necula and Lee separate an untrusted producer from a small checker [1,2], and
+later work extends the idea to semantic models and machine code [3]. The
+certificate is the interface; the checker does not trust the producer.
+
+Certified abstract interpretation is the closest technical relative. Besson,
+Jensen and Pichardie compress fixpoints into certificates that a checker can
+replay [4]. CertCore adopts the same producer/checker split but makes the domain
+a first-class `CertDomain` structure, so a product or a label-carrying instance
+reuses the same `check` rather than a new checker. Fouilhé, Monniaux and Périn
+generate certificates for polyhedra [6]; CertCore's certificate is deliberately
+smaller in scope and its domain interface is the extension point.
+
+Verasco is a formally verified analyzer [5]: it proves that a particular fixpoint
+engine never lies. CertCore proves that a *checker* never lies, and consequently
+does not need to verify the engine. The two are complementary: Verasco has the
+stronger end-to-end analyzer guarantee; CertCore has the more reusable boundary
+and an explicit, replayable certificate.
+
+Trace partitioning by Mauborgne and Rival [7] is the conceptual ancestor of the
+label dimension. CertCore does not claim a new partition theory; it packages a
+finite branch-history label into a product and proves the simulation (T9). This
+is why the paper calls C3 *routing-only*: the product machinery is real, but the
+evaluated analyzer uses routing/bookkeeping rather than a production reduced
+product.
+
+Translation validation [8] checks a candidate translation rather than trusting
+the translator; CertCore checks an invariant candidate rather than trusting the
+analyzer. The difference is the object of validation, not the architecture.
+
+For real-code context, CN [9] verifies systems C with separation-logic
+refinement types; CertCore's language is intentionally smaller. SMTCoq [10]
+certifies SAT/SMT witnesses, Alive2 [11] performs bounded translation validation
+for LLVM, and the certifying-algorithms survey [12] frames the general
+produce-and-check pattern. Astrée [13] is the industrial “before” picture for
+abstract interpretation: powerful, but not organized around a tiny generic
+certificate kernel.
+
+The artifact's distinguishing claim is therefore narrow: a Mathlib-free Lean
+kernel with a generic domain interface, an independently written analyzer, and a
+measured certificate-size/checker-time frontier. It is not a new abstract domain,
+a new floating-point theory, or a verified analyzer.
 
 ## 7. Conclusion
 
@@ -368,6 +528,42 @@ a 30-program suite, a 90-configuration frontier, a 10,000-mutation fuzzer and a
 reproducible plot. The result is deliberately bounded: T3 and T8 are open, T7 is
 post-month, C3 is routing-only, and the frontier still rejects ten safe programs.
 Those limits are part of the artifact, not footnotes.
+
+## References
+
+[1] G. Necula, P. Lee. Proof-Carrying Code. POPL 1997.
+
+[2] G. Necula, P. Lee. The Design and Implementation of a Certifying Compiler.
+PLDI 1998.
+
+[3] A. Appel, A. Felty. A Semantic Model of Types and Machine Instructions for
+Proof-Carrying Code. POPL 2000.
+
+[4] F. Besson, T. Jensen, D. Pichardie. Proof-Carrying Code from Certified
+Abstract Interpretation and Fixpoint Compression. TCS 364(3), 2006.
+
+[5] J.-H. Jourdan, V. Laporte, S. Blazy, X. Leroy, D. Pichardie. A
+Formally-Verified C Static Analyzer. POPL 2015.
+
+[6] A. Fouilhé, D. Monniaux, M. Périn. Efficient Generation of Correctness
+Certificates for the Abstract Domain of Polyhedra. SAS 2013.
+
+[7] L. Mauborgne, X. Rival. Trace Partitioning in Abstract Interpretation Based
+Static Analyzers. ESOP 2005.
+
+[8] A. Pnueli, M. Siegel, E. Singerman. Translation Validation. TACAS 1998.
+
+[9] C. Pulte et al. CN: Verifying Systems C Code with Separation-Logic
+Refinement Types. POPL 2023.
+
+[10] SMTCoq: certified checking of SAT/SMT witnesses in Coq.
+
+[11] Alive2: bounded translation validation for LLVM.
+
+[12] D. Bjørner et al. Certifying Algorithms (survey). Computer Science Review,
+2011.
+
+[13] P. Cousot. The Astrée Static Analysis Tool (slides).
 
 ## Appendix A — Reproduction
 

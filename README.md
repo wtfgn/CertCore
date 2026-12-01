@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M12.3 demo complete.** M11 is merged/tagged `m11`; THEOREMS has T3/T8 todo; the M12.2 draft is in `docs/paper-draft.md`; the M12.3 demo runs in 1.52 s. C3 remains narrowed. |
+| Status | **M12.2 expanded paper; DoD 8/10.** M11 is merged/tagged `m11`; THEOREMS has T3/T8 todo; the M12.2 draft is now ~3,874 words with 13 references; the M12.3 demo runs in 1.52 s. Remaining DoD gaps: T3/T8 and 12/30 unique programs. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
