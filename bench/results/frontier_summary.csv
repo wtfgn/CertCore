@@ -1,0 +1,4 @@
+depth,labels,safe_total,unsafe_total,accepted,rejected_safe,median_bytes,median_check_ms
+0,1,22,8,7,15,491,226.34
+1,2,22,8,8,14,638.0,228.62
+2,4,22,8,9,13,910,228.08

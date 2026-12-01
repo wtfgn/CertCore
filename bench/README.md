@@ -18,6 +18,15 @@ analyzer, which would blur the trust boundary.
 
 Raw CSV is a deliverable and is checked in under `bench/results/`. The plot is
 reproducible from the CSV alone; no notebook state, no manual steps.
+## M10.4 frontier plot
+
+```console
+$ python bench/plot_frontier.py
+```
+
+Writes `results/frontier.svg` and `results/frontier_summary.csv` from the M10.2
+CSV, with no plotting dependency.
+
 ## M10.3 mutation fuzzer
 
 ```console
