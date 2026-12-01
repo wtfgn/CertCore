@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M12.1 theorem contract.** M11 is merged/tagged `m11`. `THEOREMS.md` is reconciled with Lean: T1/T2/T4/T5/T6/T9/T10 proved, T3 and T8 explicitly todo, T7 post-month. C3 remains narrowed. |
+| Status | **M12.2 paper draft.** M11 is merged/tagged `m11`; `THEOREMS.md` is reconciled (T3/T8 todo, T7 post-month); an eight-page-target paper draft is in `docs/paper-draft.md`. C3 remains narrowed. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -79,6 +79,8 @@ and the audit command above.
 - [`docs/certcore-roadmap.md`](docs/certcore-roadmap.md) — the *when*; it governs scheduling
 - [`docs/THEOREMS.md`](docs/THEOREMS.md) — the theorem contract, T1–T10
 - [`docs/M12.1.md`](docs/M12.1.md) — M12.1 theorem reconciliation: T3/T8 still todo
+- [`docs/paper-draft.md`](docs/paper-draft.md) — M12.2 eight-page paper draft
+- [`docs/M12.2.md`](docs/M12.2.md) — M12.2 scope and limitations
 - [`docs/certificate-v1.md`](docs/certificate-v1.md) — the wire format
 - [`docs/ast-json.md`](docs/ast-json.md) — canonical AST JSON used for `program_hash`
 - [`docs/imp-syntax.md`](docs/imp-syntax.md) — the `.imp` surface syntax
