@@ -1367,6 +1367,68 @@ theorem step_edge {cfg : CFG} {p : Point} {s : State} {q : Point} {s' : State}
               · simp only [EdgeCmd.exec, hv]
                 exact congrArg some hstate
 
+/-- Deterministic edge-annotated step: the same step as `step`, plus the edge
+command that produced it. `run` erases this choice; T3 needs it. -/
+def stepEdge (cfg : CFG) (p : Point) (s : State) :
+    Option (Edge × Point × State) :=
+  match cfg.instrAt p with
+  | none => none
+  | some (.atomic cmd next) =>
+      CFG.exec cmd s >>= fun s' =>
+        some ({ src := p, cmd := .atomic cmd, dst := next }, next, s')
+  | some (.branch b t e) =>
+      evalB b s >>= fun v =>
+        some ({ src := p, cmd := .assume b v, dst := if v then t else e },
+          (if v then t else e), s)
+
+/-- `stepEdge` projects to `step`, and its edge command executes to the same
+state. -/
+theorem stepEdge_sound {cfg : CFG} {p : Point} {s : State} {edge : Edge}
+    {q : Point} {s' : State}
+    (h : stepEdge cfg p s = some (edge, q, s')) :
+    step cfg p s = some (q, s') ∧ EdgeCmd.exec edge.cmd s = some s' := by
+  unfold stepEdge at h
+  cases hi : cfg.instrAt p with
+  | none => simp [hi] at h
+  | some i =>
+      cases i with
+      | atomic cmd next =>
+          cases hs : CFG.exec cmd s with
+          | none => simp [hi, hs] at h
+          | some s'' =>
+              simp [hi, hs] at h
+              rcases h with ⟨he, hq, hs'⟩
+              cases he
+              cases hq
+              cases hs'
+              constructor
+              · simp [step, hi, hs]
+              · simp [EdgeCmd.exec, hs]
+      | branch b t e =>
+          cases hv : evalB b s with
+          | none => simp [hi, hv] at h
+          | some v =>
+              simp [hi, hv] at h
+              rcases h with ⟨he, hq, hs'⟩
+              cases he
+              cases hq
+              cases hs'
+              constructor
+              · simp [step, hi, hv]
+              · cases v <;> simp [EdgeCmd.exec, hv]
+
+/-- Edge-annotated run: records the edge commands taken. -/
+def runEdges (cfg : CFG) : Nat → Point → State →
+    Option (List EdgeCmd × Point × State)
+  | 0, p, s => some ([], p, s)
+  | n + 1, p, s =>
+      match stepEdge cfg p s with
+      | none => none
+      | some (e, q, s₁) =>
+          match runEdges cfg n q s₁ with
+          | none => none
+          | some (es, q', s') => some (e.cmd :: es, q', s')
+
 end CFG
 
 end CertCore

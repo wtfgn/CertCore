@@ -17,10 +17,10 @@ We report the engineering artifact at tag `m11`: a 30-program benchmark suite,
 a 90-configuration analyzer-to-checker frontier, 10,000 mutated certificates with
 zero accepted mutations and zero crashes, and a completed theorem contract with
 explicit statuses. The central theorem, `check_sound`, is proved and its
-`#print axioms` footprint is exactly `[propext, Quot.sound]`. Two contract items
-remain open: a standalone trace-soundness theorem (T3) and an
-invariant-encoder completeness theorem (T8). We treat these as limitations, not
-as proved results.
+`#print axioms` footprint is exactly `[propext, Quot.sound]`. One contract item
+remains open — an invariant-encoder completeness theorem (T8). T3 is proved in
+an edge-annotated form; the plan’s `run n` statement was revised because `run`
+erases the branch choice.
 
 ## 1. Introduction
 
@@ -59,7 +59,7 @@ comment.
    input.
 4. An empirical artifact: a 30-program suite, a 90-configuration frontier,
    a 10,000-mutation fuzzer, and a reproducible plot.
-5. An honest theorem ledger: seven contract items proved, two open (T3, T8), one
+5. An honest theorem ledger: eight contract items proved, one open (T8), one
    post-month (T7).
 
 ## 2. Design
@@ -182,7 +182,7 @@ The contract has ten entries. T1–T6, T8–T10 are in-month; T7 is post-month.
 |---|---|---|
 | T1 | `step_det`: compiled step determinism | proved |
 | T2 | `safe_iff` / `safe_iff_exists`: finite-prefix equivalences | proved |
-| T3 | `run_sound`: trace soundness | **todo** |
+| T3 | `run_sound`: trace soundness, edge-annotated | proved (statement revised) |
 | T4 | interval `ble`/`join`/`transfer`/`top`/`entails` soundness | proved (intervals) |
 | T5 | `check_sound` | proved |
 | T6 | product soundness | proved |
@@ -262,17 +262,21 @@ certifying checker has an adversarial input model even when its analyzer is
 trusted. The decoder additionally has a 12-case adversarial test (M11.2) and a
 10,000-mutation fuzzer (M10.3/M11.1).
 
-### 3.5 What is not proved: T3 and T8
+### 3.5 T3, T8 and statement revisions
 
-The contract is deliberately visible in the paper, not just the repository. Two
-entries are open.
+**T3 (`run_sound`).** The plan’s statement used `run n s`, but `run` returns only
+the final configuration. It does not record which branch edge was taken, and
+`step_edge` is existential, so `transferStar n a` has no sequence to consume.
+We added an edge-annotated run:
 
-**T3 (`run_sound`).** The intended statement lifts transfer soundness from one
-step to an arbitrary run: if `s ∈ γ a` and `run n s = some s'`, then
-`s' ∈ γ (transferStar n a)`. The checker's proof uses an internal trace
-invariant, `run_inv`, inside T5. That invariant is sufficient for the checker
-but is not the named theorem. We therefore mark T3 `todo`. A reader should not
-infer T3 from T5 without checking the exact statement.
+```lean
+runEdges cfg n p s = some (edges, q, s')
+```
+
+and proved `run_sound` over `transferStar D edges a`, including `P` and `gamma`
+preservation. This is a genuine trace-soundness theorem, but it is a **statement
+revision**, not a proof of the literal plan statement. The audit footprint is
+`[propext, Quot.sound]`.
 
 **T8 (`encode_accepts`).** Soundness alone is satisfied by a checker that rejects
 everything. A usability theorem would say that every genuine inductive invariant
@@ -428,9 +432,10 @@ production `D × Flat(K)` product. The product instance exists and is proved, bu
 the experimental analyzer path uses label-aware routing. Claims about “product
 precision” must not be read into the 31-accept number.
 
-**T3 and T8 are open.** There is no standalone `run_sound`, and no
-`encode_accepts`/invariant encoder. T5’s `run_inv` is an internal trace invariant,
-not T3; `CertJson.encode` is a wire encoder, not T8. Soundness (T5) is proved;
+**T3 is proved with a revised statement; T8 is open.** T3’s literal `run n`
+statement was not definable because `run` erases the branch choice; the proved
+`run_sound` uses `runEdges`. There is no `encode_accepts`/invariant encoder.
+`CertJson.encode` is a wire encoder, not T8. Soundness (T5) is proved;
 two-sided usability is not.
 
 **T7 is post-month.** The reduced-product results are not part of this artifact.
@@ -525,9 +530,10 @@ CertCore is a small, auditable certificate kernel for abstract interpretation.
 The trusted checker proves `check_sound` with an exact `[propext, Quot.sound]`
 footprint; the untrusted Haskell analyzer finds certificates; the artifact ships
 a 30-program suite, a 90-configuration frontier, a 10,000-mutation fuzzer and a
-reproducible plot. The result is deliberately bounded: T3 and T8 are open, T7 is
-post-month, C3 is routing-only, and the frontier still rejects ten safe programs.
-Those limits are part of the artifact, not footnotes.
+reproducible plot. The result is deliberately bounded: T8 is open, T3 uses an
+edge-annotated statement, T7 is post-month, C3 is routing-only, and the frontier
+still rejects ten safe programs. Those limits are part of the artifact, not
+footnotes.
 
 ## References
 

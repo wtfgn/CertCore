@@ -88,4 +88,10 @@ all-`bot` state satisfies `gamma` vacuously when the support is empty, so it is
 not distinguishable from a non-empty state. The `Option` representation makes
 "this point is unreachable" a property of the certificate, not of the domain. -/
 
+/-- Transfer along an explicit checker-edge sequence. T3 needs the sequence:
+`run` alone does not record which branch edge was taken. -/
+def transferStar (D : CertDomain) : List EdgeCmd → D.Abs → D.Abs
+  | [], a => a
+  | c :: cs, a => transferStar D cs (D.transfer c a)
+
 end CertCore

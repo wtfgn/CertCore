@@ -13,7 +13,7 @@ M12.1 reconciles this table with the actual declarations at tag `m11`
 |---|---|---|---|---|---|---|
 | **T1** | `step_det : step cfg p s = some c₁ → step cfg p s = some c₂ → c₁ = c₂` | Semantics sanity | Low | **proved** | M1.9 | `Semantics.lean:1083` |
 | **T2** | `safe_iff` / `safe_iff_exists` / `safe_iff_isSome`: the finite-prefix `Safe` definition, the “no failing run” formulation, and the “some final configuration” formulation agree | Removes coinduction; later proofs are ordinary step inductions | Low | **proved** | M1.10 | `Semantics.lean:1128–1154` |
-| **T3** | `run_sound : s ∈ γ a → run n s = some s' → s' ∈ γ (transferStar n a)` | Lifts transfer soundness to traces | Medium | **todo** | M3 | no standalone declaration; T5’s `run_inv` carries the trace invariant |
+| **T3** | `run_sound : runEdges cfg n p s = some (edges, q, s') → D.P s → D.gamma a s → D.P s' ∧ D.gamma (transferStar D edges a) s'` (edge-annotated; original `run n` statement changed because `run` erases edges) | Lifts transfer soundness to traces | Medium | **proved (edge-annotated)** | M3 | `Semantics.lean` (`stepEdge`/`runEdges`), `Proofs.lean` (`run_sound`) |
 | **T4** | Per domain: sound `ble`, `join`, `transfer`, `top`, and `entails` | Domain instances; interval instance proved | Medium | **proved (intervals)** | M2 + F1 | `Domain/Interval.lean`, `Domain/IntervalInstance.lean` |
 | **T5** | **`check_sound : D.P (State.init p) → check D p c = .ok → Program.safe p`**, where `Program.safe` includes `Program.WF` | **The kernel theorem** | **Medium** | **proved** | M3.7 | `Proofs.lean:661` |
 | **T6** | Product instance: `product_ble_sound`, `product_transfer_sound`, `product_join_sound` for `D₁ × D₂` | Combinator (a), genericity made executable | Low | **proved** | M6.2 | `Product.lean:96–113` |
@@ -41,9 +41,11 @@ safety-proving domain.
 
 ## Status reconciliation (M12.1)
 
-- **T3 is not proved as a standalone theorem.** The checker’s trace argument is
-  `run_inv` inside `Proofs.lean`; that is not the same declaration as T3’s
-  `run_sound`. Keep T3 `todo` until the named theorem exists.
+- **T3 is proved in an edge-annotated form.** The plan’s `run n` statement cannot
+  define `transferStar n`: `run` returns only the final configuration, and
+  `step_edge` is existential. `runEdges` records the `EdgeCmd` sequence, and
+  `run_sound` proves `P`/`gamma` preservation over it. This is a statement
+  revision, not a substitution of `run_inv`.
 - **T8 is not proved.** There is no `encode_accepts` or
   `InvariantEntailsSafety` declaration; `CertJson.encode` is a wire encoder, not
   an invariant encoder. T8 remains `todo`.

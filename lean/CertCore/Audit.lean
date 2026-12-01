@@ -77,6 +77,7 @@ namespace CertCore
 
 /-! ## M3.7: T5 checker soundness -/
 
+#print axioms run_sound
 #print axioms check_sound
 
 /-! ## M6.2: T6 product soundness -/

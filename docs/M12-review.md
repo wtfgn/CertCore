@@ -6,14 +6,14 @@
 | Branch | `docs/paper` @ `7a07157` |
 | Base | `main` @ `9ef43ec` (`m11`) |
 | Scope | M12.1, M12.2, M12.3, M12.4 and the §14 DoD |
-| Verdict | **M12 is not complete, but M12.1/M12.3/M12.4 and the expanded M12.2 draft are in place; two DoD items fail.** |
+| Verdict | **M12 is not complete, but M12.1/M12.3/M12.4 and the expanded M12.2 draft are in place; two DoD items fail (T8, 25/30).** |
 
 ## 1. M12 subtasks
 
 | Subtask | Status | Finding |
 |---|---|---|
-| M12.1 `THEOREMS.md` | **complete as a contract** | T3/T8 are explicitly `todo`; this is honest but fails DoD |
-| M12.2 paper draft | **expanded draft** | ~3,874 words / ~7.7 pages + tables; 13 references; venue formatting not checked |
+| M12.1 `THEOREMS.md` | **complete as a contract** | T3 proved edge-annotated; T8 still todo; fails DoD only on T8 |
+| M12.2 paper draft | **expanded draft** | ~3,896 words / ~7.8 pages + tables; 13 references; venue formatting not checked |
 | M12.3 demo script/recording | **complete** | `bench/demo.py`; 1.52 s; transcript in `docs/demo.md` |
 | M12.4 README/reproduction | **complete** | clean-clone path tested at `9ef43ec`; see caveats below |
 
@@ -23,7 +23,7 @@
 |---|---|
 | `lake build`, zero `sorry` | ✅ |
 | `check_sound` only `propext`/`Quot.sound` | ✅ exact gate |
-| T1–T6, T8–T10 closed; T7 closed/dropped | ❌ **T3 and T8 todo**; T7 post-month, not “dropped at L2” |
+| T1–T6, T8–T10 closed; T7 closed/dropped | ❌ **T8 todo**; T3 proved edge-annotated; T7 post-month, not “dropped at L2” |
 | Haskell certifies ≥ 25/30 benchmarks | ❌ **12 unique programs** certified (31/90 configurations) |
 | 10,000 mutations, zero accepts/crashes | ✅ |
 | North-star plot + raw CSV | ✅ |
@@ -50,10 +50,11 @@ line as written. This distinction must be explicit in the paper and README.
 
 ## 4. M12.1 findings
 
-- The reconciliation is accurate: T1/T2/T4/T5/T6/T9/T10 proved; T3/T8 todo;
-  T7 post-month.
+- The reconciliation is accurate: T1/T2/T3(edge-annotated)/T4/T5/T6/T9/T10
+  proved; T8 todo; T7 post-month.
 - The table is a useful artifact, but it exposes that the theorem contract is not
-  closed. The paper correctly says T3/T8 are open.
+  fully closed. The paper correctly says T8 is open and T3 uses a revised
+  statement.
 - Do not mark M12.1 “complete” without the DoD qualifier: the *document* is
   complete, the *milestone* is not.
 
@@ -65,8 +66,8 @@ line as written. This distinction must be explicit in the paper and README.
 - Related work now integrates 13 references from the plan's Appendix A.
 - The draft adds the **12 unique programs** table; it no longer leaves readers to
   infer 31/30.
-- The abstract says “seven contract items proved” — correct — and T3/T8 are
-  explicitly open in the body.
+- The abstract says “eight contract items proved” — correct — and T8 is
+  explicitly open; T3 is stated in its edge-annotated form.
 - The paper’s “T1–T6, T8–T10 are in-month” is scope language, not completion.
 - The draft is not submission-ready; venue formatting and independent reading
   remain.
@@ -112,11 +113,11 @@ The scratch clean-clone test at `main`/`9ef43ec` passed:
 Before M12 can close:
 
 1. **Decide the DoD honestly**:
-   - close T3/T8, or amend the DoD to mark them post-month; and
+   - close T8, or amend the DoD to mark it post-month; and
    - either improve analyzer acceptance to ≥25 unique programs, or amend the DoD
      to configuration-level/12-unique.
 2. **Finalize the paper**: venue template, reference style and independent read.
 3. Retire or update the stale exhaustive gate list in README.
 
 M12.1, M12.2, M12.3 and M12.4 are now substantive deliverables; the milestone
-is blocked only on the T3/T8 and 25/30 DoD mismatch (plus final paper formatting).
+is blocked only on the T8 and 25/30 DoD mismatch (plus final paper formatting).

@@ -351,6 +351,36 @@ theorem evalB_cmp_true {op : CmpOp} {l r : Expr} {s : State}
   rcases Option.bind_eq_some_iff.mp h2 with ⟨b, hb, hres⟩
   exact ⟨a, b, ha, hb, by simpa using hres⟩
 
+/-- T3: transfer soundness along the edge-annotated run. This is the explicit
+edge sequence formulation; ordinary `run` does not record which branch was
+taken. -/
+theorem run_sound {D : CertDomain} {cfg : CFG} {n : Nat} {p : Point}
+    {s : State} {edges : List EdgeCmd} {q : Point} {s' : State} {a : D.Abs}
+    (h : (CFG.runEdges cfg n p s) = some (edges, q, s'))
+    (hP : D.P s) (hg : D.gamma a s) :
+    D.P s' ∧ D.gamma (transferStar D edges a) s' := by
+  induction n generalizing p s edges q s' a with
+  | zero =>
+      simp [CFG.runEdges] at h
+      rcases h with ⟨rfl, rfl, rfl⟩
+      exact ⟨hP, hg⟩
+  | succ n ih =>
+      unfold CFG.runEdges at h
+      split at h
+      · simp at h
+      · rename_i e q₁ s₁ hstep
+        split at h
+        · simp at h
+        · rename_i es q₂ s₂ htail
+          simp only [Option.some.injEq, Prod.mk.injEq] at h
+          rcases h with ⟨rfl, rfl, rfl⟩
+          have hstep' := CFG.stepEdge_sound hstep
+          have hP₁ : D.P s₁ := D.P_step hP hstep'.2
+          have hg₁ : D.gamma (D.transfer e.cmd a) s₁ :=
+            D.transfer_sound hP hg hstep'.2 hP₁
+          have ih' := ih htail hP₁ hg₁
+          simpa [transferStar] using ih'
+
 /-! ## Run invariant -/
 
 /-- The abstract invariant at a point/label: a present abstract state whose
