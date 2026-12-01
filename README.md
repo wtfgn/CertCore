@@ -125,6 +125,7 @@ and the audit command above.
 - [`docs/M11.2.md`](docs/M11.2.md) — adversarial decoder tests
 - [`docs/M11.3.md`](docs/M11.3.md) — `ble` performance assessment (no UInt64 change)
 - [`docs/M11.4.md`](docs/M11.4.md) — exact `check_sound` axiom CI gate
+- [`docs/M11-review.md`](docs/M11-review.md) — M11 review: exit met, M11.3 open
 - [`docs/TCB.md`](docs/TCB.md) — final trusted-computing-base page
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
