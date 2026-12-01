@@ -1,8 +1,7 @@
 # TCB — what is trusted, and why
 
 One page. Every trusted component, every trusted translation, and the audit
-command. Finalised in M11.5; this is the M2 + F1–F8 status with the boundary
-already fixed.
+command. Finalised in M11.5 after the M10 bot-edge fix.
 
 ## Inside the trusted base
 
@@ -15,18 +14,18 @@ already fixed.
 | Compiler / CFG frontend | `Semantics.lean` (M1.6) | Lowers the AST to the CFG the semantics runs; a bug changes what the program means. `Cmd.compile` takes a size bound and uses a proof-carrying `place`, so no write is silently dropped. `Program.checkWF`/`compileChecked` validate source WF before allocation; `Program.compile_wf` proves successor range. |
 | Semantics (`eval`, `step`, `run`, `Safe`, `edges`) | `Semantics.lean` (M1) | *Defines* the safety property. `CFG.step_edge` connects `step` to the checker's edges. |
 | Interval domain (values, inclusion, meet, join, top, division) | `Domain/Interval.lean` (M2.1–M2.5, F3/F4) | Defines the boxes, `gamma`, `ble` (sound **and** complete), `meet`, `join`, `top`, and singleton division. A bug here changes a verdict. |
-| Interval transfer and instance | `Domain/IntervalTransfer.lean`, `Domain/IntervalArrays.lean`, `Domain/IntervalInstance.lean` (M2.6–M2.8, F1/F3/F6) | The **single** trusted transfer (`evalExprAbsOn`/`assignAbsOn`), the support-restricted instance (`bleAbs`/`joinAbs`/`transferAbs`), the checker interface (`entails`, `initOf`, `P_step`), guard refinement, and the array helpers (`lenInterval`, `idxWithin`). |
+| Interval transfer and instance | `Domain/IntervalTransfer.lean`, `Domain/IntervalArrays.lean`, `Domain/IntervalInstance.lean` (M2.6–M2.8, F1/F3/F6) | The **single** trusted transfer (`evalExprAbsOn`/`assignAbsOn`), the support-restricted instance (`bleAbs`/`joinAbs`/`transferAbs`), the checker interface (`entails`, `initOf`, `P_step`), guard refinement, the array helpers (`lenInterval`, `idxWithin`), and the emptiness test `isBot`/`isBot_sound` used to skip infeasible bot-target edges. |
 | Certificate type + decoder | `Cert.lean` (M3.1 type; M4 decoder) | Holds the untrusted analyzer's states; the decoder must be total. |
 | JSON AST + encoder | `Json.lean`, `CertJson.lean` (M4.1) | Canonical bytes for tests and the decoder; the encoder is not a trust boundary for accepted verdicts. |
 | Total decoder | `CertDecode.lean` (M4.2/M4 fixes) | Parses and validates untrusted certificate bytes, binds `program_hash` to the canonical AST hash, and returns a typed diagnostic on every failure. |
 | SHA-256 + AST JSON | `Sha256.lean`, `AstJson.lean` (M4.5a) | Totally computes `program_hash` over the documented canonical AST JSON. Collision resistance is a mismatch detector, not a soundness assumption. |
-| CLI | `Cli.lean` (M4.5b) | Parses `.imp`, decodes/binds the certificate, checks the hash and invokes the verified checker; exit codes 0/1/2. |
+| CLI | `Cli.lean` (M4.5b, M10.3) | Parses `.imp`, decodes/binds the certificate, checks the hash and invokes the verified checker; exit codes 0/1/2. `check-batch` decodes/checks an array of untrusted certificate strings in one process for the mutation fuzzer; it adds no new verdict logic. |
 | Checker + generic soundness proof | `Check.lean`, `Proofs.lean` (M3) | Produces the verdict and proves T5. |
 | Product combinator | `Product.lean` (M6) | Componentwise product `CertDomain`; T6 fields; no checker special case. |
 | Flat label carrier | `Label.lean` (M9.1) | Finite labels; equality-based inclusion. |
 | Instrumented step | `Instrumented.lean` (M9.2) | Branch-history label update; T9 projection/completeness/errors. |
 | Label product | `LabelProduct.lean` (M9.4) | `D × Flat(K)` from the M6 product; flat component is bookkeeping. |
-| The `#print axioms` audit | `Audit.lean` (M1/M2/F1/M3.7/M4.3) | Evidence that the proof rests on nothing extra; CI fails on `Classical.choice`/`sorryAx`. |
+| The `#print axioms` audit | `Audit.lean` (M1/M2/F1/M3.7/M4.3); `bench/check_axiom_footprint.py` (M11.4) | Evidence that the proof rests on nothing extra; CI requires `check_sound` exactly `[propext, Quot.sound]` and fails on `Classical.choice`/`sorryAx`. |
 
 ## Outside the trusted base
 
@@ -70,13 +69,24 @@ named here rather than hidden. `#print axioms` cannot see them.
 $ lake env lean lean/CertCore/Audit.lean
 ```
 
-At M2 + F1–F8 the script prints the footprint of the M1 lemmas, the interval
-domain's T4a/T4b/top/arithmetic/array transfer, the instance's soundness fields,
-the F1 checker interface, and the F3/F4 lemmas (`meet_sound`, `div_sound`,
+At M11 the script prints the footprint of the M1 lemmas, the interval domain's
+T4a/T4b/top/arithmetic/array transfer, the instance's soundness fields, the F1
+checker interface, and the F3/F4 lemmas (`meet_sound`, `div_sound`,
 `refineVar_sound`, `refineAbs_sound`, `ble_complete`, …). Every line must be
 `[propext, Quot.sound]` or strictly smaller. `sorryAx` or `Classical.choice`
-appearing is a failure; CI runs the script and fails on either (the M11.4 gate,
-brought forward at F2). M3.8 adds `#print axioms check_sound`.
+appearing is a failure. M11.4 additionally runs
+`python bench/check_axiom_footprint.py`, which requires `check_sound` exactly
+`[propext, Quot.sound]`; any change fails CI.
 
 Belt and braces: CI also greps `lean/` for a `sorry` token, so an unproved goal
 cannot sit in the trusted tree even if the audit script is not run.
+
+## M10 additions
+
+- `CertDomain.isBot`/`isBot_sound` (interval, product, flat instances) is trusted:
+  it decides whether an explicit bot target may be skipped.
+- `checkEdgeLabels` skips a bot target only when the expected transfer is bot;
+  `checkEdges_ok` returns the corresponding disjunction and `step_progress` uses
+  `isBot_sound`.
+- The Haskell analyzer, repair loop, emitter and Python fuzzer/plot remain
+  outside the TCB; the checker re-decodes and re-verifies every certificate.

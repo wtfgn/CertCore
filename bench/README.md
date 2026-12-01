@@ -18,6 +18,23 @@ analyzer, which would blur the trust boundary.
 
 Raw CSV is a deliverable and is checked in under `bench/results/`. The plot is
 reproducible from the CSV alone; no notebook state, no manual steps.
+## M11.1 mutation triage
+
+```console
+$ python bench/triage_mutations.py
+```
+
+Fails if `mutation.csv` reports any accepted mutation or crash; writes
+`results/mutation_triage.csv`.
+
+## M11.4 axiom footprint
+
+```console
+$ python bench/check_axiom_footprint.py
+```
+
+Requires `check_sound` exactly `[propext, Quot.sound]`.
+
 ## M10.5 failure analysis
 
 ```console

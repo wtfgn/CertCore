@@ -157,6 +157,10 @@ jobs:
       - name: Certificate decoder
         run: lake env lean lean/Tests/CertDecode.lean
 
+      # Adversarial decoder cases (M11.2).
+      - name: Adversarial decoder
+        run: lake env lean lean/Tests/AdversarialDecode.lean
+
       # Canonical wire round-trip (M4.4).
       - name: Certificate round-trip
         run: lake env lean lean/Tests/CertRoundTrip.lean
@@ -264,6 +268,10 @@ jobs:
             exit 1
           fi
 
+      # M11.4: exact check_sound footprint gate.
+      - name: Axiom footprint (M11.4)
+        run: python bench/check_axiom_footprint.py
+
   # M5: cabal-based untrusted analyzer.
 
   haskell:
@@ -353,6 +361,9 @@ jobs:
 
       - name: M10.3 mutation fuzzer
         run: python bench/fuzz_certs.py --count 10000 --seed 2026
+
+      - name: M11.1 mutation triage
+        run: python bench/triage_mutations.py
 
       - name: M10.4 frontier plot
         run: python bench/plot_frontier.py

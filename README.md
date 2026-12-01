@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M10.5 failure analysis.** M10.1 suite, M10.2 CSV, M10.3 0/10,000 mutations accepted, M10.4 SVG, and M10.5 explanations for 35 rejected-safe rows / 10 never-certified programs, after the bot-edge fix. C3 remains narrowed. |
+| Status | **M11 hardening.** M10 is merged/tagged `m10`. M11 adds fuzz triage, adversarial decoder tests, an exact `check_sound` axiom gate, and the final TCB page; M11.3 (`UInt64` `ble`) remains an assessed optional performance item. C3 remains narrowed. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -121,6 +121,11 @@ and the audit command above.
 - [`docs/M10.4.md`](docs/M10.4.md) — frontier SVG/summary and interpretation
 - [`docs/M10.5.md`](docs/M10.5.md) — rejected-safe failure analysis and bot-edge fix
 - [`docs/M10-review.md`](docs/M10-review.md) — M10/G3 review after the bot-edge fix
+- [`docs/M11.1.md`](docs/M11.1.md) — mutation-fuzz triage
+- [`docs/M11.2.md`](docs/M11.2.md) — adversarial decoder tests
+- [`docs/M11.3.md`](docs/M11.3.md) — `ble` performance assessment (no UInt64 change)
+- [`docs/M11.4.md`](docs/M11.4.md) — exact `check_sound` axiom CI gate
+- [`docs/TCB.md`](docs/TCB.md) — final trusted-computing-base page
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally
