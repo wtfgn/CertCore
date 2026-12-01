@@ -615,6 +615,21 @@ Step 3 is the emotional core: the checker catches a **lie**, in public, in milli
 - [ ] Demo script runs in ≤ 3 minutes from a clean clone.
 - [ ] Write-up: 8 pages, including a threats-to-validity section that is not a formality.
 
+### 14.1 M12 amendment (accepted 2026-12-01)
+
+The original checklist above is preserved. The accepted M12 exit records two
+deviations, both explicit:
+
+- T8 (`encode_accepts`) is **post-month**: there is no invariant encoder, and
+  the theorem is not a wrapper around T5. T1–T6/T9/T10 are closed; T3 is closed
+  in an edge-annotated form; T7 is post-month.
+- The benchmark result is **31/90 configurations and 12/30 unique programs**,
+  not ≥25/30 unique. The never-certified set and failure causes are reported in
+  `docs/M10.5.md`; the gap is not reclassified.
+
+All other original DoD items pass. See `docs/M12-DoD.md` for the amended table,
+evidence and accepted deviations.
+
 ---
 
 ## 15. Deliverables and repository layout

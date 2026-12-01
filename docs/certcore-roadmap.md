@@ -350,7 +350,8 @@ M6.4 is the milestone's real result. "Zero lines changed in `Check.lean`" is the
 | M12.3 | Demo script + recording | The 3-minute demo from the plan's §12.7, reproducible | 0.5 | M4.5 |
 | M12.4 | README + reproduction | Clean-clone instructions that work on a machine that is not yours | 0.5 | M11 |
 
-**Exit:** the DoD checklist in the plan's §14 fully ticked.
+**Exit:** the amended DoD in `M12-DoD.md` passes (original §14 = 8/10; T8 and
+25/30 are explicit deviations).
 
 ---
 

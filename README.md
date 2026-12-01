@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M12.2 expanded paper; T3 proved edge-annotated; DoD 8/10.** M11 is tagged `m11`; `THEOREMS.md` has T8 todo and T7 post-month; the paper is ~3,896 words with 13 references; the M12.3 demo runs in 1.52 s. Remaining DoD gaps: T8 and 12/30 unique programs. |
+| Status | **M12 complete under amended DoD.** T3 proved edge-annotated; T8 post-month; 12/30 unique, 31/90 configurations. M12.2 paper, M12.3 demo, M12.4 clean-clone reproduction done. C3 remains narrowed. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -105,11 +105,12 @@ and the audit command above.
 - [`docs/certcore-project-plan.md`](docs/certcore-project-plan.md) — the *what* and *why*
 - [`docs/certcore-roadmap.md`](docs/certcore-roadmap.md) — the *when*; it governs scheduling
 - [`docs/THEOREMS.md`](docs/THEOREMS.md) — the theorem contract, T1–T10
-- [`docs/M12.1.md`](docs/M12.1.md) — M12.1 theorem reconciliation: T3/T8 still todo
+- [`docs/M12.1.md`](docs/M12.1.md) — M12.1 theorem reconciliation: T3 proved edge-annotated, T8 todo
 - [`docs/paper-draft.md`](docs/paper-draft.md) — M12.2 eight-page paper draft
 - [`docs/M12.2.md`](docs/M12.2.md) — M12.2 scope and limitations
 - [`docs/M12.4.md`](docs/M12.4.md) — M12.4 clean-clone reproduction and tested commands
-- [`docs/M12-review.md`](docs/M12-review.md) — M12 review: DoD not met (12/30 unique, T3/T8 todo, paper short)
+- [`docs/M12-review.md`](docs/M12-review.md) — M12 review: DoD not met (12/30 unique, T8 todo)
+- [`docs/M12-DoD.md`](docs/M12-DoD.md) — DoD conformity: T8 and 25/30 blockers
 - [`docs/M12.3.md`](docs/M12.3.md) — M12.3 demo script and 1.52 s transcript
 - [`docs/certificate-v1.md`](docs/certificate-v1.md) — the wire format
 - [`docs/ast-json.md`](docs/ast-json.md) — canonical AST JSON used for `program_hash`

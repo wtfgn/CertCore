@@ -6,7 +6,7 @@
 | Branch | `docs/paper` @ `7a07157` |
 | Base | `main` @ `9ef43ec` (`m11`) |
 | Scope | M12.1, M12.2, M12.3, M12.4 and the §14 DoD |
-| Verdict | **M12 is not complete, but M12.1/M12.3/M12.4 and the expanded M12.2 draft are in place; two DoD items fail (T8, 25/30).** |
+| Verdict | **M12 is complete under the accepted amended DoD.** Original DoD: 8/10; amended DoD: 10/10 with T8 and 25/30 as explicit deviations. |
 
 ## 1. M12 subtasks
 
@@ -32,7 +32,9 @@
 | 8-page write-up + threats section | ✅ expanded draft ~7.7 pages + tables; threats included |
 | Demo script ≤3 min from clean clone | ✅ 1.52 s script + transcript |
 
-Only **eight of ten** DoD items pass as written.
+Only **eight of ten** original DoD items pass as written. The accepted amendment
+(see [`M12-DoD.md`](M12-DoD.md)) records T8 post-month and 31/90 configurations /
+12 unique programs; under that amended table all ten items pass.
 
 ## 3. Certified-program count
 
@@ -103,21 +105,20 @@ The scratch clean-clone test at `main`/`9ef43ec` passed:
 
 ## 8. Branch and release state
 
-- `docs/paper` is three commits ahead of `main`.
+- `docs/paper` is seven commits ahead of `main`.
 - M12 has no tag; M11 remains the latest tag.
 - Nothing is pushed beyond `m11`.
-- M12 should not be merged/tagged as “done” in this state.
+- M12 can be merged/tagged under the amended DoD.
 
 ## 9. Recommendation
 
-Before M12 can close:
+M12 closes under the amended DoD. Remaining post-month work:
 
-1. **Decide the DoD honestly**:
-   - close T8, or amend the DoD to mark it post-month; and
-   - either improve analyzer acceptance to ≥25 unique programs, or amend the DoD
-     to configuration-level/12-unique.
-2. **Finalize the paper**: venue template, reference style and independent read.
-3. Retire or update the stale exhaustive gate list in README.
+1. **T8** — invariant encoder and `encode_accepts`.
+2. **Analyzer precision** — relational/array-content push toward 25/30 unique.
+3. **Paper** — venue template, reference style and independent read.
+4. Retire or update the stale exhaustive gate list in README.
 
-M12.1, M12.2, M12.3 and M12.4 are now substantive deliverables; the milestone
-is blocked only on the T8 and 25/30 DoD mismatch (plus final paper formatting).
+M12.1, M12.2, M12.3 and M12.4 are substantive deliverables; merge/tag M12 with
+the amendment text, not as an unqualified original-DoD pass.
+See [`M12-DoD.md`](M12-DoD.md) for the explicit amendment/T8 decision.
