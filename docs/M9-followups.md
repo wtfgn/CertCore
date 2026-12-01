@@ -18,7 +18,7 @@ path. This document turns the review findings into concrete follow-up work.
 
 | ID | Finding | Priority | Work | Blocking? |
 |---|---|---|---|---|
-| **M9-F1A** | M9-F1/F3 | High | Put a real labelled product on the checker/analyzer path, or permanently narrow C3 | Paper claim only |
+| **M9-F1A** | M9-F1/F3 | High | **Decision: B — C3 narrowed; A (production product) deferred** — see [`M9-F1A-design.md`](M9-F1A-design.md) | Paper claim only |
 | **M9-F4A** | M9-F4 | Medium | Randomized/template label-aware differential (Haskell vs Lean, depths 0/1/2) — **implemented** | No |
 | **M9-F7A** | M9-F7 | Low | Label-aware repair (`certcore-repair --depth`) | No |
 | **M9-F6A** | M9-F6 | Low | Entry-label/`bot`/reachability contract tests and docs | No |
@@ -30,6 +30,11 @@ F4A is cheap and catches divergence while F1A is designed.
 ---
 
 ## 2. M9-F1A — make the labelled product real (or close the claim)
+
+**Decision (2026-12-01): Option B, routing-only C3.** The design spike is in
+[`M9-F1A-design.md`](M9-F1A-design.md). Production `D × Flat(K)` (Option A1) is
+a separate research milestone; M10 may use routing but must not claim a product
+instantiation.
 
 ### Problem
 

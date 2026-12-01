@@ -112,6 +112,7 @@ and the audit command above.
 - [`docs/M9-fixes.md`](docs/M9-fixes.md) — T9/routing bridge and narrowed C3 scope
 - [`docs/M9-followups.md`](docs/M9-followups.md) — post-`m9` backlog: product integration, label differential, repair
 - [`docs/M9-F4A.md`](docs/M9-F4A.md) — label-aware differential: templates, expectations and limits
+- [`docs/M9-F1A-design.md`](docs/M9-F1A-design.md) — decision: routing-only C3; product integration deferred
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

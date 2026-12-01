@@ -340,6 +340,12 @@ Being precise about novelty is not modesty; it is the difference between a proje
 | **C4** | A measured precision/cost frontier for certifying analysis: safe-programs vs. certificate bytes across domain × partition depth, with checker time flat. | Anecdotes (Necula's 1000×→2.5×) but no systematic measurement that I know of | **Primary empirical claim.** This is the figure |
 | **C5** | Diagnostic locality as a design objective, with a rejection format consumed programmatically by an untrusted generator. | PCC optimises size and checker intelligence, not repair ergonomics | Methodological; evaluated, not proven |
 
+> **M9 status (2026-12-01).** C3 is currently **narrowed**: M9 proves T9 and a
+> finite routing bridge and demonstrates label-aware path sensitivity, but the
+> production checker does not use `D × Flat(K)` as a semantic domain. See
+> [`M9-F1A-design.md`](M9-F1A-design.md). Do not cite M9 as the product proof
+> until F1A-A is implemented.
+
 ### 7.4 What a reviewer will say, and the answer
 
 | Attack | Response |
