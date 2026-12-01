@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M12.2 paper draft.** M11 is merged/tagged `m11`; `THEOREMS.md` is reconciled (T3/T8 todo, T7 post-month); an eight-page-target paper draft is in `docs/paper-draft.md`. C3 remains narrowed. |
+| Status | **M12.4 clean-clone reproduction.** M11 is merged/tagged `m11`; `THEOREMS.md` is reconciled (T3/T8 todo, T7 post-month); the M12.2 paper draft is in `docs/paper-draft.md`; clean-clone commands are tested. C3 remains narrowed. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -32,6 +32,32 @@ accept
 
 $ lake env lean lean/CertCore/Audit.lean    # trusted axiom audit incl. check_sound; every line [propext, Quot.sound] or smaller
 ```
+
+## Reproduce from a clean clone
+
+The full tested instructions are in [`docs/M12.4.md`](docs/M12.4.md). The short
+path:
+
+```console
+$ git clone https://github.com/wtfgn/CertCore.git
+$ cd CertCore
+$ lake build
+$ lake exe certcore check examples/golden.imp examples/golden.cert.json
+accept
+
+$ cd haskell && cabal build all && cabal run certcore-ast-check -- --selftest && cd ..
+$ python bench/check_suite.py
+$ python bench/check_axiom_footprint.py
+$ python bench/triage_mutations.py
+$ python bench/fuzz_certs.py --count 10000 --seed 2026
+$ python bench/plot_frontier.py
+$ python bench/analyze_failures.py
+$ python bench/run_frontier.py
+```
+
+Prerequisites: Lean 4.36.0 via elan, GHC 9.10.3 + cabal 3.16+, Python 3.10+
+standard library only. No Mathlib, no pip packages. `run_frontier.py` needs the
+Haskell side built first.
 
 ## Layout
 
@@ -81,6 +107,7 @@ and the audit command above.
 - [`docs/M12.1.md`](docs/M12.1.md) — M12.1 theorem reconciliation: T3/T8 still todo
 - [`docs/paper-draft.md`](docs/paper-draft.md) — M12.2 eight-page paper draft
 - [`docs/M12.2.md`](docs/M12.2.md) — M12.2 scope and limitations
+- [`docs/M12.4.md`](docs/M12.4.md) — M12.4 clean-clone reproduction and tested commands
 - [`docs/certificate-v1.md`](docs/certificate-v1.md) — the wire format
 - [`docs/ast-json.md`](docs/ast-json.md) — canonical AST JSON used for `program_hash`
 - [`docs/imp-syntax.md`](docs/imp-syntax.md) — the `.imp` surface syntax

@@ -2,7 +2,7 @@
 
 M5.7 adds `diff_transfer.py` (interval/state/expression differential); G2 adds
 `run_g2.py` and `results/g2.csv`.
-M10 will build the full harness, mutator and plot here (all outside the trusted base):
+M10 builds the full harness, mutator and plot here (all outside the trusted base):
 
 | Component | Milestone | What it does |
 |---|---|---|
@@ -18,7 +18,18 @@ analyzer, which would blur the trust boundary.
 
 Raw CSV is a deliverable and is checked in under `bench/results/`. The plot is
 reproducible from the CSV alone; no notebook state, no manual steps.
-## M11.3 ble benchmark\n\n```console\n$ lake build certcore-bench\n$ python bench/bench_ble.py --runs 5 --n 50000000 --label before\n```\n\nWrites `results/ble_before.csv`; the inline trial is retained as\n`results/ble_after.csv`.\n\n## M11.1 mutation triage
+## M11.3 ble benchmark
+
+```console
+$ lake build certcore-bench
+$ python bench/bench_ble.py --runs 10 --n 50000000 --label dynamic_control10
+$ python bench/bench_ble.py --runs 10 --n 50000000 --label dynamic_after10
+```
+
+Writes `results/ble_dynamic_*.csv`; the inline-pass comparison is documented in
+[`../docs/M11.3.md`](../docs/M11.3.md).
+
+## M11.1 mutation triage
 
 ```console
 $ python bench/triage_mutations.py
@@ -41,7 +52,7 @@ Requires `check_sound` exactly `[propext, Quot.sound]`.
 $ python bench/analyze_failures.py
 ```
 
-Explains every rejected-safe frontier row and lists the 13 never-certified safe
+Explains every rejected-safe frontier row and lists the 10 never-certified safe
 programs; writes `results/failures.csv` and `results/never_certified.csv`.
 
 ## M10.4 frontier plot
