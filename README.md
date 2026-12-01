@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M9 routing/demo complete; C3 narrowed.** M9.1–M9.6 add flat labels, T9, a finite routing bridge, depth/routing and a label-aware demo. `D × Flat(K)` remains a carrier instance, not the production checker path. |
+| Status | **M10.2 frontier harness.** M9 is tagged `m9`; M10.1 has a 30-program suite and M10.2 records analyzer/checker frontier CSV. C3 remains narrowed to routing/demo. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -116,6 +116,7 @@ and the audit command above.
 - [`docs/M9-F7A.md`](docs/M9-F7A.md) — label-aware repair
 - [`docs/M9-F6A.md`](docs/M9-F6A.md) — entry-label/bot/reachability contract
 - [`docs/M10.1.md`](docs/M10.1.md) — 30-program / 5-family benchmark suite
+- [`docs/M10.2.md`](docs/M10.2.md) — analyzer→checker frontier harness and CSV
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

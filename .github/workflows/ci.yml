@@ -348,5 +348,8 @@ jobs:
       - name: M10.1 benchmark suite
         run: python bench/check_suite.py
 
+      - name: M10.2 frontier harness
+        run: python bench/run_frontier.py
+
       - name: Repair success case
         run: cabal --project-dir=haskell run certcore-repair --offline -- examples/repair-edge.imp examples/repair-edge.ast.json scratch/g2-repair.cert.json

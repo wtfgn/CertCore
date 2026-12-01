@@ -1,0 +1,91 @@
+program,family,expected_safety,depth,labels,analyzer_exit,analyze_ms,checker_exit,check_ms,cert_bytes,verdict,diagnostic,semantic_ok,soundness_violation
+const-assert,straight-line,safe,0,1,0,58.098,0,240.76,353,accept,accept,1,0
+const-assert,straight-line,safe,1,2,0,18.249,0,218.077,453,accept,accept,1,0
+const-assert,straight-line,safe,2,4,0,21.164,0,218.579,633,accept,accept,1,0
+arith-add,straight-line,safe,0,1,0,17.751,0,222.215,487,accept,accept,1,0
+arith-add,straight-line,safe,1,2,0,17.715,0,227.895,632,accept,accept,1,0
+arith-add,straight-line,safe,2,4,0,21.473,0,232.36,902,accept,accept,1,0
+arith-sub,straight-line,safe,0,1,0,27.518,0,249.813,491,accept,accept,1,0
+arith-sub,straight-line,safe,1,2,0,19.434,0,222.115,636,accept,accept,1,0
+arith-sub,straight-line,safe,2,4,0,18.894,0,230.154,906,accept,accept,1,0
+div-ok,straight-line,safe,0,1,0,19.049,0,223.46,495,accept,accept,1,0
+div-ok,straight-line,safe,1,2,0,18.487,0,215.824,640,accept,accept,1,0
+div-ok,straight-line,safe,2,4,0,21.07,0,217.233,910,accept,accept,1,0
+div-zero,straight-line,unsafe,0,1,0,17.816,1,216.31,332,reject,reject: safety point=0 label=0 detail=safety predicate not entailed,1,0
+div-zero,straight-line,unsafe,1,2,0,18.076,1,231.68,432,reject,reject: safety point=0 label=0 detail=safety predicate not entailed,1,0
+div-zero,straight-line,unsafe,2,4,0,18.377,1,212.362,612,reject,reject: safety point=0 label=0 detail=safety predicate not entailed,1,0
+assert-false,straight-line,unsafe,0,1,0,17.689,1,213.301,351,reject,reject: safety point=1 label=0 detail=safety predicate not entailed,1,0
+assert-false,straight-line,unsafe,1,2,0,23.43,1,234.933,451,reject,reject: safety point=1 label=0 detail=safety predicate not entailed,1,0
+assert-false,straight-line,unsafe,2,4,0,21.445,1,240.148,631,reject,reject: safety point=1 label=0 detail=safety predicate not entailed,1,0
+loop-lower,loops,safe,0,1,0,23.524,1,220.503,499,reject,reject: safety point=2 label=0 detail=safety predicate not entailed,0,0
+loop-lower,loops,safe,1,2,0,22.369,1,224.694,718,reject,reject: safety point=2 label=1 detail=safety predicate not entailed,0,0
+loop-lower,loops,safe,2,4,0,21.221,1,226.227,1136,reject,reject: edge point=1 label=0 detail=target state is bot,0,0
+loop-exact,loops,safe,0,1,0,19.042,1,224.076,499,reject,reject: safety point=2 label=0 detail=safety predicate not entailed,0,0
+loop-exact,loops,safe,1,2,0,21.859,1,227.514,718,reject,reject: safety point=2 label=1 detail=safety predicate not entailed,0,0
+loop-exact,loops,safe,2,4,0,21.115,1,232.181,1136,reject,reject: edge point=1 label=0 detail=target state is bot,0,0
+loop-upper,loops,safe,0,1,0,20.957,1,235.628,501,reject,reject: safety point=2 label=0 detail=safety predicate not entailed,0,0
+loop-upper,loops,safe,1,2,0,21.539,1,223.747,720,reject,reject: safety point=2 label=1 detail=safety predicate not entailed,0,0
+loop-upper,loops,safe,2,4,0,19.829,1,226.751,1138,reject,reject: edge point=1 label=0 detail=target state is bot,0,0
+loop-down,loops,safe,0,1,0,19.775,1,230.944,501,reject,reject: safety point=2 label=0 detail=safety predicate not entailed,0,0
+loop-down,loops,safe,1,2,0,19.897,1,230.025,721,reject,reject: safety point=2 label=1 detail=safety predicate not entailed,0,0
+loop-down,loops,safe,2,4,0,21.986,1,232.013,1140,reject,reject: edge point=1 label=0 detail=target state is bot,0,0
+loop-bad,loops,unsafe,0,1,0,21.139,1,235.927,499,reject,reject: safety point=2 label=0 detail=safety predicate not entailed,1,0
+loop-bad,loops,unsafe,1,2,0,20.18,1,213.921,718,reject,reject: safety point=2 label=1 detail=safety predicate not entailed,1,0
+loop-bad,loops,unsafe,2,4,0,19.401,1,219.548,1136,reject,reject: edge point=1 label=0 detail=target state is bot,1,0
+loop-div,loops,safe,0,1,0,21.079,1,223.787,687,reject,reject: safety point=4 label=0 detail=safety predicate not entailed,0,0
+loop-div,loops,safe,1,2,0,21.721,1,214.635,1016,reject,reject: safety point=4 label=1 detail=safety predicate not entailed,0,0
+loop-div,loops,safe,2,4,0,21.648,1,225.559,1703,reject,reject: edge point=2 label=0 detail=target state is bot,0,0
+array-len,arrays,safe,0,1,0,18.947,0,229.717,407,accept,accept,1,0
+array-len,arrays,safe,1,2,0,19.824,0,230.231,507,accept,accept,1,0
+array-len,arrays,safe,2,4,0,19.578,0,229.374,687,accept,accept,1,0
+array-read-store,arrays,safe,0,1,0,20.314,1,225.66,434,reject,reject: safety point=2 label=0 detail=safety predicate not entailed,0,0
+array-read-store,arrays,safe,1,2,0,21.705,1,216.342,579,reject,reject: safety point=2 label=0 detail=safety predicate not entailed,0,0
+array-read-store,arrays,safe,2,4,0,20.221,1,231.823,849,reject,reject: safety point=2 label=0 detail=safety predicate not entailed,0,0
+array-read-oob,arrays,unsafe,0,1,0,20.805,1,235.451,407,reject,reject: safety point=0 label=0 detail=safety predicate not entailed,1,0
+array-read-oob,arrays,unsafe,1,2,0,19.212,1,237.094,507,reject,reject: safety point=0 label=0 detail=safety predicate not entailed,1,0
+array-read-oob,arrays,unsafe,2,4,0,23.044,1,228.088,687,reject,reject: safety point=0 label=0 detail=safety predicate not entailed,1,0
+array-store-oob,arrays,unsafe,0,1,0,22.324,1,234.525,341,reject,reject: safety point=0 label=0 detail=safety predicate not entailed,1,0
+array-store-oob,arrays,unsafe,1,2,0,23.269,1,237.067,441,reject,reject: safety point=0 label=0 detail=safety predicate not entailed,1,0
+array-store-oob,arrays,unsafe,2,4,0,22.982,1,243.621,621,reject,reject: safety point=0 label=0 detail=safety predicate not entailed,1,0
+array-loop,arrays,safe,0,1,0,24.043,1,253.734,601,reject,reject: safety point=3 label=0 detail=safety predicate not entailed,0,0
+array-loop,arrays,safe,1,2,0,30.462,1,257.157,893,reject,reject: safety point=3 label=1 detail=safety predicate not entailed,0,0
+array-loop,arrays,safe,2,4,0,22.9,1,242.029,1458,reject,reject: edge point=1 label=0 detail=target state is bot,0,0
+array-len-bad,arrays,unsafe,0,1,0,22.728,1,242.493,407,reject,reject: safety point=1 label=0 detail=safety predicate not entailed,1,0
+array-len-bad,arrays,unsafe,1,2,0,23.222,1,244.809,507,reject,reject: safety point=1 label=0 detail=safety predicate not entailed,1,0
+array-len-bad,arrays,unsafe,2,4,0,20.749,1,252.807,687,reject,reject: safety point=1 label=0 detail=safety predicate not entailed,1,0
+if-one,path-sensitive,safe,0,1,0,21.713,1,243.186,662,reject,reject: safety point=5 label=0 detail=safety predicate not entailed,0,0
+if-one,path-sensitive,safe,1,2,0,22.075,0,220.684,971,accept,accept,1,0
+if-one,path-sensitive,safe,2,4,0,23.616,0,229.329,1511,accept,accept,1,0
+if-two-demo,path-sensitive,safe,0,1,0,21.878,1,221.449,1046,reject,reject: safety point=7 label=0 detail=safety predicate not entailed,0,0
+if-two-demo,path-sensitive,safe,1,2,0,22.959,1,240.118,1612,reject,reject: safety point=7 label=1 detail=safety predicate not entailed,0,0
+if-two-demo,path-sensitive,safe,2,4,0,23.021,0,231.506,2724,accept,accept,1,0
+if-one-fail,path-sensitive,unsafe,0,1,0,22.779,1,234.011,662,reject,reject: safety point=5 label=0 detail=safety predicate not entailed,1,0
+if-one-fail,path-sensitive,unsafe,1,2,0,20.796,1,222.179,971,reject,reject: safety point=5 label=0 detail=safety predicate not entailed,1,0
+if-one-fail,path-sensitive,unsafe,2,4,0,19.898,1,223.327,1511,reject,reject: safety point=5 label=0 detail=safety predicate not entailed,1,0
+if-bot-arm,path-sensitive,safe,0,1,0,20.436,1,220.734,470,reject,reject: edge point=1 label=0 detail=target state is bot,0,0
+if-bot-arm,path-sensitive,safe,1,2,0,20.716,1,230.138,660,reject,reject: edge point=1 label=0 detail=target state is bot,0,0
+if-bot-arm,path-sensitive,safe,2,4,0,20.216,1,222.779,1020,reject,reject: edge point=1 label=0 detail=target state is bot,0,0
+if-nested-fail,path-sensitive,unsafe,0,1,0,23.913,1,229.475,1046,reject,reject: safety point=7 label=0 detail=safety predicate not entailed,1,0
+if-nested-fail,path-sensitive,unsafe,1,2,0,22.425,1,227.862,1612,reject,reject: safety point=7 label=1 detail=safety predicate not entailed,1,0
+if-nested-fail,path-sensitive,unsafe,2,4,0,24.249,1,227.557,2724,reject,reject: safety point=9 label=0 detail=safety predicate not entailed,1,0
+if-same-value,path-sensitive,safe,0,1,0,20.897,0,220.865,662,accept,accept,1,0
+if-same-value,path-sensitive,safe,1,2,0,23.371,0,229.355,971,accept,accept,1,0
+if-same-value,path-sensitive,safe,2,4,0,25.387,0,219.192,1511,accept,accept,1,0
+sum-lower,kernels,safe,0,1,0,20.552,1,220.305,691,reject,reject: safety point=3 label=0 detail=safety predicate not entailed,0,0
+sum-lower,kernels,safe,1,2,0,21.549,1,229.564,1022,reject,reject: safety point=3 label=1 detail=safety predicate not entailed,0,0
+sum-lower,kernels,safe,2,4,0,20.075,1,228.078,1715,reject,reject: edge point=2 label=0 detail=target state is bot,0,0
+sum-exact,kernels,safe,0,1,0,21.29,1,227.012,691,reject,reject: safety point=3 label=0 detail=safety predicate not entailed,0,0
+sum-exact,kernels,safe,1,2,0,29.469,1,232.888,1022,reject,reject: safety point=3 label=1 detail=safety predicate not entailed,0,0
+sum-exact,kernels,safe,2,4,0,20.584,1,215.88,1715,reject,reject: edge point=2 label=0 detail=target state is bot,0,0
+max,kernels,safe,0,1,0,20.273,0,223.108,887,accept,accept,1,0
+max,kernels,safe,1,2,0,23.438,0,229.902,1236,accept,accept,1,0
+max,kernels,safe,2,4,0,19.629,0,228.194,1776,accept,accept,1,0
+gcd,kernels,safe,0,1,0,20.504,1,224.205,1002,reject,reject: safety point=4 label=0 detail=safety predicate not entailed,0,0
+gcd,kernels,safe,1,2,0,21.553,1,216.149,1398,reject,reject: safety point=4 label=1 detail=safety predicate not entailed,0,0
+gcd,kernels,safe,2,4,0,22.414,1,235.271,2270,reject,reject: edge point=2 label=0 detail=target state is bot,0,0
+abs,kernels,safe,0,1,0,21.167,1,235.119,630,reject,reject: edge point=1 label=0 detail=target state is bot,0,0
+abs,kernels,safe,1,2,0,20.953,1,217.453,865,reject,reject: edge point=1 label=0 detail=target state is bot,0,0
+abs,kernels,safe,2,4,0,21.288,1,223.853,1315,reject,reject: edge point=1 label=0 detail=target state is bot,0,0
+array-sum,kernels,safe,0,1,0,21.576,1,221.259,1091,reject,reject: safety point=3 label=0 detail=safety predicate not entailed,0,0
+array-sum,kernels,safe,1,2,0,20.864,1,230.937,1677,reject,reject: safety point=3 label=1 detail=safety predicate not entailed,0,0
+array-sum,kernels,safe,2,4,0,24.417,1,225.894,2936,reject,reject: edge point=1 label=0 detail=target state is bot,0,0

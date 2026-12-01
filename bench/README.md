@@ -18,6 +18,15 @@ analyzer, which would blur the trust boundary.
 
 Raw CSV is a deliverable and is checked in under `bench/results/`. The plot is
 reproducible from the CSV alone; no notebook state, no manual steps.
+## M10.2 frontier harness
+
+```console
+$ python bench/run_frontier.py
+```
+
+Runs analyzer → checker over all 30 programs at depths 0/1/2; writes
+`results/frontier.csv` with verdicts, bytes and wall-clock times.
+
 ## M10.1 benchmark suite
 
 ```console
