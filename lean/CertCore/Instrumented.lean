@@ -37,6 +37,47 @@ def labelAfter (cfg : CFG) (p : Point) (s : State) (k : History) : History :=
       | none => k
   | _ => k
 
+/-- Deterministic finite routing for a flat branch-history width. -/
+def nextLabel (width : Nat) (c : EdgeCmd) (l : Nat) : Nat :=
+  match c with
+  | .assume _ true => (2 * l + 1) % width
+  | .assume _ false => (2 * l) % width
+  | .atomic _ => l
+
+theorem nextLabel_lt {width : Nat} (hw : 0 < width) (c : EdgeCmd) {l : Nat}
+    (hl : l < width) : nextLabel width c l < width := by
+  cases c with
+  | atomic cmd => exact hl
+  | assume b pol =>
+      cases pol <;> exact Nat.mod_lt _ hw
+
+/-- The finite encoding of a history: the newest outcome is the low bit. -/
+def encodeHistory (width : Nat) : History → Nat
+  | [] => 0
+  | b :: bs => (2 * encodeHistory width bs + (if b then 1 else 0)) % width
+
+theorem encodeHistory_labelAfter_branch_true {cfg : CFG} {p : Point} {s : State}
+    {k : History} {width : Nat} {b : BExp} {t e : Point}
+    (hi : cfg.instrAt p = some (.branch b t e))
+    (h : evalB b s = some true) :
+    encodeHistory width (labelAfter cfg p s k) =
+      nextLabel width (.assume b true) (encodeHistory width k) := by
+  simp [labelAfter, hi, h, nextLabel, encodeHistory]
+
+theorem encodeHistory_labelAfter_branch_false {cfg : CFG} {p : Point} {s : State}
+    {k : History} {width : Nat} {b : BExp} {t e : Point}
+    (hi : cfg.instrAt p = some (.branch b t e))
+    (h : evalB b s = some false) :
+    encodeHistory width (labelAfter cfg p s k) =
+      nextLabel width (.assume b false) (encodeHistory width k) := by
+  simp [labelAfter, hi, h, nextLabel, encodeHistory]
+
+theorem encodeHistory_labelAfter_atomic {cfg : CFG} {p : Point} {s : State}
+    {k : History} {width : Nat} {cmd : AtomicCmd} {next : Point}
+    (hi : cfg.instrAt p = some (.atomic cmd next)) :
+    encodeHistory width (labelAfter cfg p s k) =
+      nextLabel width (.atomic cmd) (encodeHistory width k) := by
+  simp [labelAfter, hi, nextLabel]
 /-- Instrumented step. -/
 def stepSharp (cfg : CFG) (p : Point) (s : State) (k : History) :
     Option (Point × State × History) :=

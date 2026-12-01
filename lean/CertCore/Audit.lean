@@ -98,6 +98,10 @@ namespace CertCore
 #print axioms stepSharp_none_iff
 #print axioms label_sim
 #print axioms label_sim_none
+#print axioms encodeHistory_labelAfter_branch_true
+#print axioms encodeHistory_labelAfter_branch_false
+#print axioms encodeHistory_labelAfter_atomic
+#print axioms nextLabel_lt
 
 /-! ## M9.4: flat label product -/
 

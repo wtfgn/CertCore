@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M9 complete — label-aware demo.** M9.1–M9.4 add flat labels, the instrumented step, T9, and `D × Flat(K)`; M9.5 adds depth/routing; M9.6 shows depth 0 rejected and depth 2 accepted on the same demo. |
+| Status | **M9 routing/demo complete; C3 narrowed.** M9.1–M9.6 add flat labels, T9, a finite routing bridge, depth/routing and a label-aware demo. `D × Flat(K)` remains a carrier instance, not the production checker path. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -108,6 +108,8 @@ and the audit command above.
 - [`docs/M9.4.md`](docs/M9.4.md) — `D × Flat(K)` instance and routing boundary
 - [`docs/M9.5.md`](docs/M9.5.md) — depth flag, certificate sizes and routing boundary
 - [`docs/M9.6.md`](docs/M9.6.md) — label-aware demo: depth 0 rejects, depth 2 accepts
+- [`docs/M9-review.md`](docs/M9-review.md) — interim M9 review: demo success vs. product/T9 integration gap
+- [`docs/M9-fixes.md`](docs/M9-fixes.md) — T9/routing bridge and narrowed C3 scope
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

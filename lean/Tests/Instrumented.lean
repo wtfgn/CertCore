@@ -66,3 +66,11 @@ example {p' : Point} {s' : State}
     (h : step cfg 0 st = some (p', s')) :
     stepSharp cfg 0 st [] = some (p', s', labelAfter cfg 0 st []) :=
   label_sim.mpr ⟨h, rfl⟩
+
+-- T9/routing bridge: the finite checker label is the encoded history.
+#guard encodeHistory 4 (labelAfter cfg 0 st []) =
+  nextLabel 4 (.assume (.cmp .lt (.var "x") (.const (c 2))) true) (encodeHistory 4 [])
+#guard encodeHistory 4 (labelAfter cfg 0 st2 []) =
+  nextLabel 4 (.assume (.cmp .lt (.var "x") (.const (c 2))) false) (encodeHistory 4 [])
+#guard encodeHistory 4 (labelAfter assignCfg 0 assignSt []) =
+  nextLabel 4 (.atomic (.assign "x" (.const (c 1)))) (encodeHistory 4 [])

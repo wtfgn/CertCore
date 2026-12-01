@@ -1,5 +1,6 @@
 import CertCore.Cert
 import CertCore.Domain
+import CertCore.Instrumented
 
 /-!
 # `CertCore.Check` — trusted
@@ -134,22 +135,6 @@ def Certificate.stateAtEntry (D : CertDomain) (c : Certificate D.Abs)
     c.entry.state
   else
     c.stateAt D p l
-
-/-- Deterministic label routing for a flat branch-history width. A branch
-pushes its polarity into the low bit and drops the high bit; atomic edges keep
-the label. `width` is a power of two (1, 2, 4, ...). -/
-def nextLabel (width : Nat) (c : EdgeCmd) (l : Label) : Label :=
-  match c with
-  | .assume _ true => (2 * l + 1) % width
-  | .assume _ false => (2 * l) % width
-  | .atomic _ => l
-
-theorem nextLabel_lt {width : Nat} (hw : 0 < width) (c : EdgeCmd) {l : Label}
-    (hl : l < width) : nextLabel width c l < width := by
-  cases c with
-  | atomic cmd => exact hl
-  | assume b pol =>
-      cases pol <;> exact Nat.mod_lt _ hw
 
 /-! ## M3.6 safety predicates
 
