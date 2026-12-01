@@ -110,6 +110,7 @@ and the audit command above.
 - [`docs/M9.6.md`](docs/M9.6.md) — label-aware demo: depth 0 rejects, depth 2 accepts
 - [`docs/M9-review.md`](docs/M9-review.md) — interim M9 review: demo success vs. product/T9 integration gap
 - [`docs/M9-fixes.md`](docs/M9-fixes.md) — T9/routing bridge and narrowed C3 scope
+- [`docs/M9-followups.md`](docs/M9-followups.md) — post-`m9` backlog: product integration, label differential, repair
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

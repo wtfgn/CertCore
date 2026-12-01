@@ -1,6 +1,8 @@
 # M9 review fixes
 
 This document records what was changed after [`M9-review.md`](M9-review.md).
+The backlog for the intentionally deferred work is
+[`M9-followups.md`](M9-followups.md).
 
 ## F1 — product is not the production path (narrowed, not algorithmically fixed)
 
