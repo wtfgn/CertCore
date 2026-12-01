@@ -18,6 +18,15 @@ analyzer, which would blur the trust boundary.
 
 Raw CSV is a deliverable and is checked in under `bench/results/`. The plot is
 reproducible from the CSV alone; no notebook state, no manual steps.
+## M10.1 benchmark suite
+
+```console
+$ python bench/check_suite.py
+```
+
+Validates the 30-program / 5-family suite under `bench/suite/` and its canonical
+AST fixtures. See `../docs/M10.1.md`.
+
 ## F7A label-aware repair
 
 ```console

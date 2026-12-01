@@ -1,0 +1,1 @@
+x := 0; y := 5; if (x < y) { m := y; } else { m := x; } assert (m >= x);

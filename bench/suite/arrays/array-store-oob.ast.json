@@ -1,0 +1,1 @@
+{"arrays":[2],"body":{"first":{"array":0,"index":{"kind":"const","value":2},"kind":"store","point":0,"value":{"kind":"const","value":1}},"kind":"seq","second":{"kind":"assert","point":1,"predicate":{"kind":"cmp","left":{"kind":"const","value":1},"operator":"eq","right":{"kind":"const","value":1}}}}}

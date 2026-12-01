@@ -1,0 +1,1 @@
+array a[2]; i := 0; while (i < 2) { a[i] := i; i := i + 1; } assert (i == 2);

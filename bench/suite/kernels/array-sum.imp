@@ -1,0 +1,1 @@
+array a[3]; i := 0; while (i < 3) { a[i] := i; i := i + 1; } s := 0; i := 0; while (i < 3) { s := s + a[i]; i := i + 1; } assert (s >= 0);

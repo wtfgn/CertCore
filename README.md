@@ -115,6 +115,7 @@ and the audit command above.
 - [`docs/M9-F1A-design.md`](docs/M9-F1A-design.md) — decision: routing-only C3; product integration deferred
 - [`docs/M9-F7A.md`](docs/M9-F7A.md) — label-aware repair
 - [`docs/M9-F6A.md`](docs/M9-F6A.md) — entry-label/bot/reachability contract
+- [`docs/M10.1.md`](docs/M10.1.md) — 30-program / 5-family benchmark suite
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

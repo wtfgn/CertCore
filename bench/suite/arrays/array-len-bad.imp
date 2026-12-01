@@ -1,0 +1,1 @@
+array a[2]; x := len(a); assert (x == 1);

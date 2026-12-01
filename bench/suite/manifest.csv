@@ -1,0 +1,31 @@
+name,family,expected_safety,rationale,arrays,depth_target
+const-assert,straight-line,safe,x is exactly 42,none,0
+arith-add,straight-line,safe,7 + 5 = 12,none,0
+arith-sub,straight-line,safe,20 - 8 = 12,none,0
+div-ok,straight-line,safe,"100 / 4 = 25, nonzero divisor",none,0
+div-zero,straight-line,unsafe,division by zero at the assignment,none,0
+assert-false,straight-line,unsafe,1 != 2,none,0
+loop-lower,loops,safe,loop counter stays non-negative,none,0
+loop-exact,loops,safe,counter reaches 3,none,0
+loop-upper,loops,safe,counter does not exceed 5,none,0
+loop-down,loops,safe,descending loop reaches zero,none,0
+loop-bad,loops,unsafe,"counter reaches 3, not 4",none,0
+loop-div,loops,safe,divisor stays in 1..4,none,0
+array-len,arrays,safe,declared length is 3,a[3],0
+array-read-store,arrays,safe,stored 7 is read back,a[2],0
+array-read-oob,arrays,unsafe,read index 2 is out of bounds,a[2],0
+array-store-oob,arrays,unsafe,store index 2 is out of bounds,a[2],0
+array-loop,arrays,safe,indices 0 and 1 are in bounds,a[2],0
+array-len-bad,arrays,unsafe,"declared length is 2, not 1",a[2],0
+if-one,path-sensitive,safe,both branch values are in the asserted disjunction,a[1],1
+if-two-demo,path-sensitive,safe,two branch outcomes preserve four path values,a[1],2
+if-one-fail,path-sensitive,unsafe,else path produces x=2,a[1],1
+if-bot-arm,path-sensitive,safe,true arm x<0 is infeasible from x=0; else proves x=0,none,0
+if-nested-fail,path-sensitive,unsafe,"path x=2 and second false gives 22, excluded by assertion",a[1],2
+if-same-value,path-sensitive,safe,both branches assign 5,a[1],0
+sum-lower,kernels,safe,sum of 0..2 is non-negative,none,0
+sum-exact,kernels,safe,sum of 0..2 is 3,none,0
+max,kernels,safe,m is the max of x=0 and y=5,none,0
+gcd,kernels,safe,"Euclid terminates at a=4, b=0",none,0
+abs,kernels,safe,absolute value of -5 is non-negative,none,0
+array-sum,kernels,safe,sum of stored values 0..2 is non-negative,a[3],0

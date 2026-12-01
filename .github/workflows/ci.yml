@@ -345,5 +345,8 @@ jobs:
       - name: F7A label-aware repair
         run: python bench/run_repair_depth.py
 
+      - name: M10.1 benchmark suite
+        run: python bench/check_suite.py
+
       - name: Repair success case
         run: cabal --project-dir=haskell run certcore-repair --offline -- examples/repair-edge.imp examples/repair-edge.ast.json scratch/g2-repair.cert.json
