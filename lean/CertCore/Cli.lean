@@ -77,6 +77,52 @@ def runCheck (progPath certPath : String) : IO UInt32 := do
                         return 1
 
 
+/-- `certcore check-batch <program.imp> <cases.json>`: check an array of raw
+certificate JSON strings in one process. Used by the M10.3 mutation fuzzer. -/
+def runCheckBatch (progPath casesPath : String) : IO UInt32 := do
+  match ← readFile? progPath with
+  | .error e =>
+      IO.println s!"malformed program: cannot read file: {e}"
+      return 2
+  | .ok src =>
+      match ImpParser.parse src with
+      | .error e =>
+          IO.println s!"malformed program: {e}"
+          return 2
+      | .ok p =>
+          if !p.checkWF then
+            IO.println "malformed program: failed Program.checkWF"
+            return 2
+          else
+            match ← readFile? casesPath with
+            | .error e =>
+                IO.println s!"malformed cases: cannot read file: {e}"
+                return 2
+            | .ok text =>
+                match JValue.parse text with
+                | none =>
+                    IO.println "malformed cases: invalid JSON"
+                    return 2
+                | some (.array xs) =>
+                    let D : CertDomain :=
+                      intervalDomain (fun a => p.arrays.getD a 0)
+                        (CertJson.programVars p) (List.range p.arrays.size)
+                    for j in xs do
+                      match j with
+                      | .string certSrc =>
+                          match CertDecode.decode p certSrc with
+                          | .error _ => IO.println "malformed"
+                          | .ok c =>
+                              let certT : Certificate D.Abs := c
+                              match check D p certT with
+                              | .ok () => IO.println "accept"
+                              | .error _ => IO.println "reject"
+                      | _ => IO.println "malformed"
+                    return 0
+                | some _ =>
+                    IO.println "malformed cases: expected an array of certificate strings"
+                    return 2
+
 /-- `certcore transfer <cases.json>`: evaluate a batch of interval transfer cases. -/
 def runTransfer (casesPath : String) : IO UInt32 := do
   match ← readFile? casesPath with
@@ -136,6 +182,7 @@ end CertCore
 def main (args : List String) : IO UInt32 :=
   match args with
   | ["check", prog, cert] => CertCore.runCheck prog cert
+  | ["check-batch", prog, cases] => CertCore.runCheckBatch prog cases
   | ["ast", prog] => CertCore.runAst prog
   | ["hash", prog] => CertCore.runHash prog
   | ["transfer", cases] => CertCore.runTransfer cases

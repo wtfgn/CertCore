@@ -5,7 +5,7 @@ Precision is purchasable with certificate bytes, at a fixed trusted computing ba
 
 | | |
 |---|---|
-| Status | **M10.2 frontier harness.** M9 is tagged `m9`; M10.1 has a 30-program suite and M10.2 records analyzer/checker frontier CSV. C3 remains narrowed to routing/demo. |
+| Status | **M10.3 mutation fuzzer.** M10.1 has a 30-program suite, M10.2 records the frontier CSV, and M10.3 reports 0/10,000 mutated certificates accepted with 0 crashes. C3 remains narrowed. |
 | Trusted core | Lean 4 (`lean/CertCore/`), no Mathlib |
 | Untrusted | Haskell analyzer (M5), Python experiment harness (M10) |
 | Interface | JSON certificates, `docs/certificate-v1.md` |
@@ -117,6 +117,7 @@ and the audit command above.
 - [`docs/M9-F6A.md`](docs/M9-F6A.md) — entry-label/bot/reachability contract
 - [`docs/M10.1.md`](docs/M10.1.md) — 30-program / 5-family benchmark suite
 - [`docs/M10.2.md`](docs/M10.2.md) — analyzer→checker frontier harness and CSV
+- [`docs/M10.3.md`](docs/M10.3.md) — 10,000-mutation certificate fuzzer
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

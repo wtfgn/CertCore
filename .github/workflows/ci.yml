@@ -351,5 +351,8 @@ jobs:
       - name: M10.2 frontier harness
         run: python bench/run_frontier.py
 
+      - name: M10.3 mutation fuzzer
+        run: python bench/fuzz_certs.py --count 10000 --seed 2026
+
       - name: Repair success case
         run: cabal --project-dir=haskell run certcore-repair --offline -- examples/repair-edge.imp examples/repair-edge.ast.json scratch/g2-repair.cert.json

@@ -18,6 +18,15 @@ analyzer, which would blur the trust boundary.
 
 Raw CSV is a deliverable and is checked in under `bench/results/`. The plot is
 reproducible from the CSV alone; no notebook state, no manual steps.
+## M10.3 mutation fuzzer
+
+```console
+$ python bench/fuzz_certs.py --count 10000 --seed 2026
+```
+
+Generates 10,000 mutated golden certificates and checks them through the batch
+checker; writes `results/mutation.csv`. Requires zero accepts/crashes.
+
 ## M10.2 frontier harness
 
 ```console
