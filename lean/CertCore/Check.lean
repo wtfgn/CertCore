@@ -297,7 +297,11 @@ def checkEdgeLabels (D : CertDomain) (p : Program) (cert : Certificate D.Abs)
           let expected := D.transfer e.cmd src
           let l' := nextLabel cert.labels e.cmd l
           match cert.stateAtEntry D e.dst l' with
-          | none => .error (Diagnostic.ofEdgeBot e l expected)
+          | none =>
+              if D.isBot expected then
+                checkEdgeLabels D p cert e ls
+              else
+                .error (Diagnostic.ofEdgeBot e l expected)
           | some actual =>
               if D.ble expected actual then
                 checkEdgeLabels D p cert e ls

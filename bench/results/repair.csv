@@ -1,5 +1,5 @@
 case,depth,labels,cert_bytes,verdict
-repair-edge,0,1,423,accept
-repair-edge,2,4,973,accept
+repair-edge,0,1,530,accept
+repair-edge,2,4,1080,accept
 golden,0,1,485,accept
 m96-demo,2,4,1511,accept

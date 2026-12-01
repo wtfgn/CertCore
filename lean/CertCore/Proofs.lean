@@ -109,7 +109,11 @@ theorem checkEdgeLabels_tail {D : CertDomain} {p : Program}
   | none => simpa [hs] using h
   | some a =>
       cases ht : cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) with
-      | none => simp [hs, ht] at h
+      | none =>
+          simp only [hs, ht] at h
+          split at h
+          · simpa using h
+          · simp at h
       | some b =>
           simp only [hs, ht] at h
           split at h
@@ -120,8 +124,9 @@ theorem checkEdgeLabels_head {D : CertDomain} {p : Program}
     {cert : Certificate D.Abs} {e : Edge} {l : Label} {ls : List Label}
     (h : checkEdgeLabels D p cert e (l :: ls) = .ok ()) :
     ∀ a, cert.stateAtEntry D e.src l = some a →
-      ∃ b, cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) = some b ∧
-        D.ble (D.transfer e.cmd a) b = true := by
+      D.isBot (D.transfer e.cmd a) = true ∨
+        ∃ b, cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) = some b ∧
+          D.ble (D.transfer e.cmd a) b = true := by
   intro a hsrc
   simp only [checkEdgeLabels] at h
   cases hs : cert.stateAtEntry D e.src l with
@@ -131,20 +136,26 @@ theorem checkEdgeLabels_head {D : CertDomain} {p : Program}
       rw [hs] at hsrc
       cases hsrc
       cases ht : cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) with
-      | none => simp [ht] at h
+      | none =>
+          simp only [ht] at h
+          split at h
+          · rename_i hbot
+            exact Or.inl hbot
+          · simp at h
       | some b =>
           simp only [ht] at h
           split at h
           · rename_i hble
-            exact ⟨b, rfl, hble⟩
+            exact Or.inr ⟨b, rfl, hble⟩
           · simp at h
 
 theorem checkEdgeLabels_ok {D : CertDomain} {p : Program}
     {cert : Certificate D.Abs} {e : Edge} {ls : List Label}
     (h : checkEdgeLabels D p cert e ls = .ok ()) :
     ∀ l, l ∈ ls → ∀ a, cert.stateAtEntry D e.src l = some a →
-      ∃ b, cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) = some b ∧
-        D.ble (D.transfer e.cmd a) b = true := by
+      D.isBot (D.transfer e.cmd a) = true ∨
+        ∃ b, cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) = some b ∧
+          D.ble (D.transfer e.cmd a) b = true := by
   induction ls with
   | nil =>
       intro l hl
@@ -160,8 +171,9 @@ theorem checkEdgesFrom_ok {D : CertDomain} {p : Program}
     (h : checkEdgesFrom D p cert es = .ok ()) :
     ∀ e, e ∈ es → ∀ l, l ∈ List.range cert.labels →
       ∀ a, cert.stateAtEntry D e.src l = some a →
-        ∃ b, cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) = some b ∧
-          D.ble (D.transfer e.cmd a) b = true := by
+        D.isBot (D.transfer e.cmd a) = true ∨
+          ∃ b, cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) = some b ∧
+            D.ble (D.transfer e.cmd a) b = true := by
   induction es with
   | nil =>
       intro e he
@@ -183,8 +195,9 @@ theorem checkEdges_ok {D : CertDomain} {p : Program}
     (h : checkEdges D p cert = .ok ()) :
     ∀ e, e ∈ (Program.compile p).edges → ∀ l, l ∈ List.range cert.labels →
       ∀ a, cert.stateAtEntry D e.src l = some a →
-        ∃ b, cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) = some b ∧
-          D.ble (D.transfer e.cmd a) b = true :=
+        D.isBot (D.transfer e.cmd a) = true ∨
+          ∃ b, cert.stateAtEntry D e.dst (nextLabel cert.labels e.cmd l) = some b ∧
+            D.ble (D.transfer e.cmd a) b = true :=
   checkEdgesFrom_ok h
 
 /-! ## Safety projections -/
@@ -610,21 +623,21 @@ theorem step_progress {D : CertDomain} {p : Program} {cert : Certificate D.Abs}
   have hsrcState : cert.stateAtEntry D e.src l = some a := by
     rw [hsrc]
     exact hstate
-  rcases checkEdges_ok hEdges e he l hmem a hsrcState with
-    ⟨b, htarget, hble⟩
   have hPs' := D.P_step hPs hexec
   have htrans := D.transfer_sound hPs hgamma hexec hPs'
-  have hb := D.ble_sound hble hPs' htrans
   have hq : q < (Program.compile p).instrs.size := by
     have := (Program.compile_wf p).edges_dst_lt e he
     simpa [hdst] using this
   let l' := nextLabel cert.labels e.cmd l
   have hl' : l' < cert.labels :=
     nextLabel_lt (Nat.zero_lt_of_lt hl) e.cmd hl
-  refine ⟨q, s', l', hstep, hq, hPs', hl', ?_⟩
-  refine ⟨b, ?_, hb⟩
-  rw [← hdst]
-  exact htarget
+  rcases checkEdges_ok hEdges e he l hmem a hsrcState with hbot | ⟨b, htarget, hble⟩
+  · exact False.elim (D.isBot_sound hbot htrans)
+  · have hb := D.ble_sound hble hPs' htrans
+    refine ⟨q, s', l', hstep, hq, hPs', hl', ?_⟩
+    refine ⟨b, ?_, hb⟩
+    rw [← hdst]
+    exact htarget
 
 /-- The entry state is in the invariant: the init obligation at the entry label
 plus domain init soundness. -/

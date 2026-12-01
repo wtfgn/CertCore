@@ -54,6 +54,10 @@ def domain (K : Nat) : CertDomain where
   top_sound := by
     intro s _
     simp [gamma]
+  isBot _ := false
+  isBot_sound := by
+    intro a s h _
+    simp at h
   transfer _ a := a
   transfer_sound := by
     intro c a s s' _ _ _ _

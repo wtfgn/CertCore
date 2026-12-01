@@ -1318,10 +1318,48 @@ theorem POn_step {lengths : Arr → Nat} {c : EdgeCmd} {s s' : State}
           exact hP arr
         · simp at h
 
-/-- The interval `CertDomain` instance, parameterised by the program's declared
-array lengths, variables and arrays. It supplies the checker's F1 fields
-(`P_step`, `initOf`/`init_sound`, `entails`/`entails_sound`) in addition to the
-M2 soundness fields. -/
+/-- An interval is empty exactly when it is `bot`. -/
+def isBotInterval : Interval → Bool
+  | .bot => true
+  | .itv _ _ _ => false
+
+theorem isBotInterval_eq {i : Interval} (h : isBotInterval i = true) : i = .bot := by
+  cases i with
+  | bot => rfl
+  | itv lo hi valid => simp [isBotInterval] at h
+
+/-- A state with any bot component is empty. -/
+def isBotAbs (lengths : Arr → Nat) (vars : List Var) (arrays : List Arr)
+    (a : Abs) : Bool :=
+  vars.any (fun x => isBotInterval (a.vars x)) ||
+    arrays.any (fun arr => decide (0 < lengths arr) && isBotInterval (a.mem arr))
+
+theorem isBotAbs_sound {lengths : Arr → Nat} {vars : List Var} {arrays : List Arr}
+    {a : Abs} {s : State} (h : isBotAbs lengths vars arrays a = true)
+    (hg : GammaOn lengths vars arrays a s) : False := by
+  unfold isBotAbs at h
+  simp only [Bool.or_eq_true] at h
+  rcases h with h | h
+  · rcases List.any_eq_true.mp h with ⟨x, hx, hb⟩
+    have hxbot := isBotInterval_eq hb
+    have hgx : gamma (a.vars x) (s.get x) := hg.1 x hx
+    exact gamma_bot (s.get x) (by
+      rw [hxbot] at hgx
+      exact hgx)
+  · rcases List.any_eq_true.mp h with ⟨arr, harr, hb⟩
+    have hb' : 0 < lengths arr ∧ isBotInterval (a.mem arr) = true := by
+      simpa [Bool.and_eq_true, decide_eq_true_eq] using hb
+    have harrbot := isBotInterval_eq hb'.2
+    have hsize : (s.memAt arr).size = lengths arr := hg.2.1 arr harr
+    have hpos : 0 < (s.memAt arr).size := by
+      rw [hsize]
+      exact hb'.1
+    have hgm : gamma (a.mem arr) ((s.memAt arr).getD 0 I32.zero) :=
+      hg.2.2 arr harr 0 hpos
+    exact gamma_bot ((s.memAt arr).getD 0 I32.zero) (by
+      rw [harrbot] at hgm
+      exact hgm)
+
 def intervalDomain (lengths : Arr → Nat) (vars : List Var) (arrays : List Arr) :
     CertDomain where
   P := POn lengths
@@ -1335,6 +1373,10 @@ def intervalDomain (lengths : Arr → Nat) (vars : List Var) (arrays : List Arr)
   top_sound := by
     intro s hP
     exact topAbs_sound hP
+  isBot := isBotAbs lengths vars arrays
+  isBot_sound := by
+    intro a s h hg
+    exact isBotAbs_sound h hg
   transfer := transferAbs lengths vars arrays
   transfer_sound := by
     intro c a s s' hP hg h hP'

@@ -48,6 +48,10 @@ structure CertDomain where
   top : Abs
   /-- `top` describes every program state. -/
   top_sound : ∀ {s : State}, P s → gamma top s
+  /-- Executable emptiness test for an abstract state. -/
+  isBot : Abs → Bool
+  /-- `isBot a` implies an empty concretisation. -/
+  isBot_sound : ∀ {a : Abs} {s : State}, isBot a = true → gamma a s → False
   /-- Transfer over a checker edge. -/
   transfer : EdgeCmd → Abs → Abs
   /-- Transfer is sound for every successful edge execution. -/

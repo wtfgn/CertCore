@@ -26,17 +26,7 @@ BOT_AT_DEPTH2 = {
 
 def explanation(program: str, family: str, depth: int, diagnostic: str) -> tuple[str, str]:
     if "target state is bot" in diagnostic:
-        if program in {"if-bot-arm", "abs"}:
-            return (
-                "infeasible-branch-bot",
-                "The infeasible arm's target is bot; the checker rejects an edge into an explicit bot cell.",
-            )
-        if depth == 2 and program in BOT_AT_DEPTH2:
-            return (
-                "label-guard-bot",
-                "At depth 2 the guard outcome is label-specific and infeasible; transfer to the exit/arm is bot, which the checker rejects.",
-            )
-        return ("edge-bot", "An edge reaches an explicit bot cell.")
+        return ("edge-bot", "An edge reaches an explicit bot cell after the bot-aware fix; inspect transfer.")
     if program == "array-read-store":
         return (
             "array-content-loss",
@@ -48,39 +38,19 @@ def explanation(program: str, family: str, depth: int, diagnostic: str) -> tuple
             "Array store/read is top, so the loop invariant and array contents are lost.",
         )
     if program in LOOPS:
-        if depth < 2:
-            return (
-                "loop-widening",
-                "Interval widening/join loses the loop counter relation needed by the assertion.",
-            )
         return (
-            "label-guard-bot",
-            "Label-specific loop guard makes the exit edge infeasible at this depth; target bot is rejected.",
+            "loop-widening",
+            "Interval widening/join loses the loop counter relation needed by the assertion.",
         )
     if program in {"sum-lower", "sum-exact"}:
         return (
             "loop-widening",
-            "The loop accumulator relation is lost to widening; depth 2 additionally hits the label bot-edge case.",
+            "The loop accumulator relation is lost to widening.",
         )
     if program == "gcd":
         return (
             "loop-mul-div-precision",
-            "Multiplication is top and the loop loses the Euclid invariant; depth 2 additionally hits a label bot-edge.",
-        )
-    if program == "if-bot-arm":
-        return (
-            "infeasible-branch-bot",
-            "The true arm is infeasible from x=0; its target is bot and the checker rejects the bot edge.",
-        )
-    if program == "abs":
-        return (
-            "infeasible-branch-bot",
-            "The false arm is infeasible for x=-5; its target is bot and the checker rejects the bot edge.",
-        )
-    if program == "array-read-store":
-        return (
-            "array-content-loss",
-            "Array store is top; reading a[0] does not recover 7.",
+            "Multiplication is top and the loop loses the Euclid invariant.",
         )
     if program == "if-one":
         return (

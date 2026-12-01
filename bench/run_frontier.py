@@ -114,9 +114,9 @@ def main() -> int:
                     checker_exit = check.returncode
                     accepted = check.returncode == 0 and "accept" in check.stdout
                     verdict = "accept" if accepted else "reject"
-                    diagnostic = first_line(check.stderr or check.stdout)
+                    diagnostic = first_line(check.stdout or check.stderr)
             elif analyze is not None and analyze.returncode != 0:
-                diagnostic = first_line(analyze.stderr or analyze.stdout)
+                diagnostic = first_line(analyze.stdout or analyze.stderr)
             semantic_ok = (expected == "safe" and verdict == "accept") or (
                 expected == "unsafe" and verdict == "reject"
             )

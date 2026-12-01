@@ -31,6 +31,13 @@ def productDomain (A B : CertDomain) : CertDomain where
   top_sound := by
     intro s hP
     exact ⟨A.top_sound hP.1, B.top_sound hP.2⟩
+  isBot a := A.isBot a.1 || B.isBot a.2
+  isBot_sound := by
+    intro a s h hg
+    simp only [Bool.or_eq_true] at h
+    rcases h with h | h
+    · exact A.isBot_sound h hg.1
+    · exact B.isBot_sound h hg.2
   transfer c a := (A.transfer c a.1, B.transfer c a.2)
   transfer_sound := by
     intro c a s s' hP hg h hP'

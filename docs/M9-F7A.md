@@ -19,14 +19,16 @@ $ certcore-repair [--depth 0|1|2] <program.imp> <program.ast.json> <cert.json>
 - Uses `analyzeLabeled` (states keyed by `(point,label)`).
 - Uses `emitCertificateLabeled` (bot cells for unreachable labels).
 - Keeps the M5.6 one-retry reduced-precision fallback: all states become `top`.
+- After the M10.5 bot-aware edge fix, `repair-edge` is accepted on the first
+  check; the retry path remains exercised by the coverage second-failure case.
 - Default remains depth 0, so existing invocations are unchanged.
 
 ## Cases
 
 | Case | Depth | Labels | Bytes | Verdict |
 |---|---:|---:|---:|---|
-| `repair-edge` | 0 | 1 | 423 | accept after retry |
-| `repair-edge` | 2 | 4 | 973 | accept after retry |
+| `repair-edge` | 0 | 1 | 530 | accept (no retry after bot fix) |
+| `repair-edge` | 2 | 4 | 1,080 | accept (no retry after bot fix) |
 | `golden` | 0 | 1 | 485 | accept |
 | `m96-demo` | 2 | 4 | 1,511 | accept |
 
