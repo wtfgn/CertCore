@@ -108,6 +108,7 @@ and the audit command above.
 - [`docs/paper-draft.md`](docs/paper-draft.md) — M12.2 eight-page paper draft
 - [`docs/M12.2.md`](docs/M12.2.md) — M12.2 scope and limitations
 - [`docs/M12.4.md`](docs/M12.4.md) — M12.4 clean-clone reproduction and tested commands
+- [`docs/M12-review.md`](docs/M12-review.md) — M12 review: DoD not met (12/30 unique, T3/T8 todo, demo missing)
 - [`docs/certificate-v1.md`](docs/certificate-v1.md) — the wire format
 - [`docs/ast-json.md`](docs/ast-json.md) — canonical AST JSON used for `program_hash`
 - [`docs/imp-syntax.md`](docs/imp-syntax.md) — the `.imp` surface syntax
