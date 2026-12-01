@@ -342,5 +342,8 @@ jobs:
       - name: F4A label-aware differential
         run: python bench/diff_labels.py --count 20 --seed 2026
 
+      - name: F7A label-aware repair
+        run: python bench/run_repair_depth.py
+
       - name: Repair success case
         run: cabal --project-dir=haskell run certcore-repair --offline -- examples/repair-edge.imp examples/repair-edge.ast.json scratch/g2-repair.cert.json

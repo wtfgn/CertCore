@@ -46,3 +46,14 @@ def cert : Certificate D.Abs :=
 would fail if `checkEdgeLabels` looked at point 1 label 0. -/
 example : D.ble (D.transfer (.assume (.cmp .lt (.var "x") (.const (c 2))) true) (stX 0)) (stX 5) = false := by
   native_decide
+
+/-- Entry label 1 is unreachable and may be explicit bot; init only checks the
+certificate's entry label 0. -/
+def botEntryStates : List (StateAt D.Abs) :=
+  { point := 0, label := 1, state := none } :: states
+
+def botEntryCert : Certificate D.Abs :=
+  { Certificate.ofSparse 2 5 entry botEntryStates with programHash := "" }
+
+#guard botEntryCert.wellFormed p
+#guard (check D p botEntryCert).isOk

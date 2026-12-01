@@ -20,9 +20,9 @@ path. This document turns the review findings into concrete follow-up work.
 |---|---|---|---|---|
 | **M9-F1A** | M9-F1/F3 | High | **Decision: B — C3 narrowed; A (production product) deferred** — see [`M9-F1A-design.md`](M9-F1A-design.md) | Paper claim only |
 | **M9-F4A** | M9-F4 | Medium | Randomized/template label-aware differential (Haskell vs Lean, depths 0/1/2) — **implemented** | No |
-| **M9-F7A** | M9-F7 | Low | Label-aware repair (`certcore-repair --depth`) | No |
-| **M9-F6A** | M9-F6 | Low | Entry-label/`bot`/reachability contract tests and docs | No |
-| **M9-F5A** | M9-F5 | Low | Clarify/clean the demo’s top-producing input path | No |
+| **M9-F7A** | M9-F7 | Low | Label-aware repair (`certcore-repair --depth`) — **implemented** | No |
+| **M9-F6A** | M9-F6 | Low | Entry-label/`bot`/reachability contract tests and docs — **implemented** | No |
+| **M9-F5A** | M9-F5 | Low | Clarify/clean the demo’s top-producing input path — **implemented (documented)** | No |
 
 Recommended order: **F4A → F1A spike → F1A implementation (if adopted) → F7A → F6A/F5A**.
 F4A is cheap and catches divergence while F1A is designed.
@@ -147,7 +147,9 @@ Branch suggestion: `bench/label-differential`.
 
 ---
 
-## 4. M9-F7A — label-aware repair
+## 4. M9-F7A — label-aware repair (implemented)
+
+See [`M9-F7A.md`](M9-F7A.md); `bench/run_repair_depth.py` covers depths 0/2.
 
 ### Problem
 
@@ -173,7 +175,10 @@ Acceptance:
 
 ---
 
-## 5. M9-F6A — entry label / bot / reachability contract
+## 5. M9-F6A — entry label / bot / reachability contract (implemented)
+
+See [`M9-F6A.md`](M9-F6A.md); `LabelRouting.lean` pins the explicit-bot entry
+label case and the rule is in `certificate-v1.md` §3.1.
 
 ### Problem
 
@@ -196,7 +201,7 @@ Acceptance: tests pin all three cases; docs match checker behavior.
 
 ---
 
-## 6. M9-F5A — demo input clarity
+## 6. M9-F5A — demo input clarity (implemented as documentation)
 
 ### Problem
 

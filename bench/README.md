@@ -18,6 +18,15 @@ analyzer, which would blur the trust boundary.
 
 Raw CSV is a deliverable and is checked in under `bench/results/`. The plot is
 reproducible from the CSV alone; no notebook state, no manual steps.
+## F7A label-aware repair
+
+```console
+$ python bench/run_repair_depth.py
+```
+
+Runs `certcore-repair --depth 0/2` on the repair and demo fixtures; writes
+`results/repair.csv`.
+
 ## F4A label-aware differential
 
 ```console

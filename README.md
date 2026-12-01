@@ -113,6 +113,8 @@ and the audit command above.
 - [`docs/M9-followups.md`](docs/M9-followups.md) — post-`m9` backlog: product integration, label differential, repair
 - [`docs/M9-F4A.md`](docs/M9-F4A.md) — label-aware differential: templates, expectations and limits
 - [`docs/M9-F1A-design.md`](docs/M9-F1A-design.md) — decision: routing-only C3; product integration deferred
+- [`docs/M9-F7A.md`](docs/M9-F7A.md) — label-aware repair
+- [`docs/M9-F6A.md`](docs/M9-F6A.md) — entry-label/bot/reachability contract
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
 ## Reproducing the gates locally

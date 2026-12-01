@@ -86,6 +86,11 @@ All six fields are required.
 - `states` must not contain the `entry` key, and must not contain duplicate
   `(point, label)` keys. Both ⇒ malformed.
 - The map is **partial**: a missing `(point, label)` denotes `⊤` (§7).
+- **Entry-label init.** The init obligation checks only `entry.label`. Other
+  labels at the entry point may be absent (`⊤`) or explicit `bot`; an explicit
+  `bot` marks that label unreachable. Edges and safety obligations are skipped
+  for a `bot` cell. This is how label-aware analyzers encode unreachable path
+  labels without failing init (M9-F6A).
 
 ## 4. `program_hash`
 
