@@ -181,13 +181,13 @@ theorem gamma_toInterval_iff {n v : I32} : gamma (toInterval n) v ↔ v = n := b
 
 /-- Lower-bound order: `none` is `-∞`. `some i32Min` is also `-∞` in effect,
 because no `I32` lies below it; that edge case is what makes `ble` complete. -/
-def leLo : Option I32 → Option I32 → Bool
+@[inline] def leLo : Option I32 → Option I32 → Bool
   | none, _ => true
   | some a, none => a.val = i32Min
   | some a, some b => a.val ≤ b.val
 
 /-- Upper-bound order: `none` is `+∞`. `some i32Max` is also `+∞` in effect. -/
-def leHi : Option I32 → Option I32 → Bool
+@[inline] def leHi : Option I32 → Option I32 → Bool
   | none, none => true
   | none, some b => b.val = i32Max
   | some _, none => true
@@ -199,7 +199,7 @@ An interval is included in another when the right-hand lower bound is weaker
 (`lo₂ ≤ lo₁`) and the right-hand upper bound is weaker (`hi₁ ≤ hi₂`); `bot` is
 included in everything. This is a decision procedure, not a proof: `ble_sound`
 is M2.4. -/
-def ble : Interval → Interval → Bool
+@[inline] def ble : Interval → Interval → Bool
   | .bot, .bot => true
   | .bot, .itv _ _ _ => true
   | .itv _ _ _, .bot => false

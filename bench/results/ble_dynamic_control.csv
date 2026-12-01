@@ -1,0 +1,11 @@
+label,run,kind,n,ns,ns_per_check
+dynamic_control,1,interval,20000000,265520800,13.276
+dynamic_control,1,abs,25000000,1358123600,54.3249
+dynamic_control,2,interval,20000000,263144800,13.1572
+dynamic_control,2,abs,25000000,1360191900,54.4077
+dynamic_control,3,interval,20000000,261843300,13.0922
+dynamic_control,3,abs,25000000,1366079900,54.6432
+dynamic_control,4,interval,20000000,260838900,13.0419
+dynamic_control,4,abs,25000000,1351162000,54.0465
+dynamic_control,5,interval,20000000,259335300,12.9668
+dynamic_control,5,abs,25000000,1370223300,54.8089

@@ -73,7 +73,7 @@ def topAbs : Abs :=
   { vars := fun _ => top, mem := fun _ => top }
 
 /-- Inclusion over the captured program lists. -/
-def bleAbs (vars : List Var) (arrays : List Arr) (a b : Abs) : Bool :=
+@[inline] def bleAbs (vars : List Var) (arrays : List Arr) (a b : Abs) : Bool :=
   vars.all (fun x => ble (a.vars x) (b.vars x)) &&
   arrays.all (fun a' => ble (a.mem a') (b.mem a'))
 

@@ -1,0 +1,11 @@
+label,run,kind,n,ns,ns_per_check
+dynamic_before,1,interval,20000000,295633400,14.7817
+dynamic_before,1,abs,25000000,1739191200,69.5676
+dynamic_before,2,interval,20000000,352074800,17.6037
+dynamic_before,2,abs,25000000,1469110200,58.7644
+dynamic_before,3,interval,20000000,269156900,13.4578
+dynamic_before,3,abs,25000000,1745536800,69.8215
+dynamic_before,4,interval,20000000,330866400,16.5433
+dynamic_before,4,abs,25000000,1476623800,59.065
+dynamic_before,5,interval,20000000,277585300,13.8793
+dynamic_before,5,abs,25000000,1512438200,60.4975
