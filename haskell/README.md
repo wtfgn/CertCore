@@ -47,7 +47,7 @@ CI and normal user builds use their default cabal directory.
 | File | Role |
 |---|---|
 | `src/CertCore/Json.hs` | Minimal strict JSON reader over `Text` (UTF-8, escapes, integer numbers) |
-| `src/CertCore/Ast.hs` | Typed AST, schema parser and canonical writer for `docs/ast-json.md` |
+| `src/CertCore/Ast.hs` | Typed AST, schema parser and canonical writer for `docs/specs/ast-json.md` |
 | `src/CertCore/Interval.hs` | Mirrored interval domain and checked I32 arithmetic |
 | `src/CertCore/Transfer.hs` | Mirrored support-restricted expression/assignment/store transfer, guards and array bounds |
 | `src/CertCore/Cfg.hs` | Lean-compatible lowering, edge projection and worklist fixpoint |
@@ -66,5 +66,5 @@ kind) with a schema error and exit 1, and accepts
 ## Next
 
 M9.5 adds `certcore-analyze --depth 0|1|2` for 1/2/4-label certificates; F7A adds the same flag to `certcore-repair`.
-M5 is complete. The wire contract is [`../docs/ast-json.md`](../docs/ast-json.md);
+M5 is complete. The wire contract is [`../docs/specs/ast-json.md`](../docs/specs/ast-json.md);
 the emitter is `certcore ast`.

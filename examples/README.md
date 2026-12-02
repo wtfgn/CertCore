@@ -1,7 +1,7 @@
 # examples/ — `.imp` programs
 
 The surface syntax is specified in
-[`docs/imp-syntax.md`](../docs/imp-syntax.md). The first three fixtures (M1.11)
+[`docs/specs/imp-syntax.md`](../docs/specs/imp-syntax.md). The first three fixtures (M1.11)
 are:
 
 | File | Expected |

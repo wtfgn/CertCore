@@ -17,4 +17,4 @@ ok: 30 programs, 5 families, 22 safe / 8 unsafe, canonical ASTs
 - Path-sensitive programs use the store/read top-producing idiom because IMP
   has no input primitive.
 
-See [`../../docs/M10.1.md`](../../docs/M10.1.md).
+See [`../../docs/history/M10/M10.1.md`](../../docs/history/M10/M10.1.md).

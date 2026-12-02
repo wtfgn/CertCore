@@ -27,7 +27,7 @@ $ python bench/bench_ble.py --runs 10 --n 50000000 --label dynamic_after10
 ```
 
 Writes `results/ble_dynamic_*.csv`; the inline-pass comparison is documented in
-[`../docs/M11.3.md`](../docs/M11.3.md).
+[`../docs/history/M11/M11.3.md`](../docs/history/M11/M11.3.md).
 
 ## M11.1 mutation triage
 
@@ -144,4 +144,4 @@ $ python bench/diff_transfer.py --count 1000 --seed 2027
 
 The script writes `scratch/diff_transfer_cases.json`, runs `certcore transfer` on
 the Lean side and `certcore-transfer` on the Haskell side, and compares parsed
-JSON results. See [`../docs/M5.7.md`](../docs/M5.7.md).
+JSON results. See [`../docs/history/M5/M5.7.md`](../docs/history/M5/M5.7.md).
