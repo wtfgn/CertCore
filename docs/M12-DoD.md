@@ -4,7 +4,7 @@
 |---|---|
 | Status | **amended DoD accepted; M12 complete under the amendment** |
 | Date | 2026-12-01 |
-| Branch | `docs/paper` @ `8df5de0` |
+| Branch | `main` @ `2110292`; tag `m12` |
 | Original DoD | 8/10 pass |
 | Amended DoD | 10/10 pass with two explicit deviations |
 

@@ -1,10 +1,10 @@
-# CertCore — Interim Review at M12
+# CertCore — M12 Review (final)
 
 | | |
 |---|---|
-| Reviewed | 2026-12-01 |
-| Branch | `docs/paper` @ `7a07157` |
-| Base | `main` @ `9ef43ec` (`m11`) |
+| Reviewed | 2026-12-02 (final post-merge pass) |
+| Branch | `main` @ `2110292`; tag `m12` |
+| Base | `m11` @ `9ef43ec` |
 | Scope | M12.1, M12.2, M12.3, M12.4 and the §14 DoD |
 | Verdict | **M12 is complete under the accepted amended DoD.** Original DoD: 8/10; amended DoD: 10/10 with T8 and 25/30 as explicit deviations. |
 
@@ -29,7 +29,7 @@
 | North-star plot + raw CSV | ✅ |
 | `TCB.md` one page | ✅ |
 | `THEOREMS.md` all statements/status | ✅ table complete, but includes todo rows |
-| 8-page write-up + threats section | ✅ expanded draft ~7.7 pages + tables; threats included |
+| 8-page write-up + threats section | ✅ expanded draft ~7.8 pages + tables; threats included |
 | Demo script ≤3 min from clean clone | ✅ 1.52 s script + transcript |
 
 Only **eight of ten** original DoD items pass as written. The accepted amendment
@@ -105,10 +105,14 @@ The scratch clean-clone test at `main`/`9ef43ec` passed:
 
 ## 8. Branch and release state
 
-- `docs/paper` is seven commits ahead of `main`.
-- M12 has no tag; M11 remains the latest tag.
-- Nothing is pushed beyond `m11`.
-- M12 can be merged/tagged under the amended DoD.
+Final state:
+
+- `main` / `origin/main` = `2110292`;
+- annotated tag `m12` pushed, pointing at `2110292`;
+- `docs/paper` fast-forwarded into `main`;
+- worktree clean.
+
+M12 is merged/tagged under the amended DoD.
 
 ## 9. Recommendation
 
@@ -119,6 +123,22 @@ M12 closes under the amended DoD. Remaining post-month work:
 3. **Paper** — venue template, reference style and independent read.
 4. Retire or update the stale exhaustive gate list in README.
 
-M12.1, M12.2, M12.3 and M12.4 are substantive deliverables; merge/tag M12 with
-the amendment text, not as an unqualified original-DoD pass.
+M12.1, M12.2, M12.3 and M12.4 are substantive deliverables. The tag records the
+amendment text, not an unqualified original-DoD pass.
 See [`M12-DoD.md`](M12-DoD.md) for the explicit amendment/T8 decision.
+
+## 10. Final post-merge verification
+
+| Check | Result |
+|---|---|
+| `lake build` | ✅ 67 jobs |
+| Lean tests | ✅ 40/40 |
+| `run_sound` axioms | ✅ `[propext, Quot.sound]` |
+| `check_sound` axiom gate | ✅ exact |
+| Mutation fuzz | ✅ 0 accepts / 0 crashes |
+| Demo | ✅ 1.52 s |
+| Remote `main` / `m12` | ✅ pushed |
+| Worktree | ✅ clean |
+
+The original DoD remains 8/10; the amended DoD is 10/10 with T8 and 25/30
+explicitly deferred. No unqualified “original DoD passed” claim is made.
