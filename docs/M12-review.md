@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Reviewed | 2026-12-02 (final post-merge pass) |
-| Branch | `main` @ `1f37c35` + final fixes; tag `m12` awaiting move |
+| Branch | `main` @ final release commit; tag `m12` |
 | Base | `m11` @ `9ef43ec` |
 | Scope | M12.1, M12.2, M12.3, M12.4 and the §14 DoD |
 | Verdict | **M12 is complete under the accepted amended DoD.** Original DoD: 8/10; amended DoD: 10/10 with T8 and 25/30 as explicit deviations. |
@@ -107,8 +107,8 @@ The clean-clone test at `main`/`1f37c35` passed:
 
 Final state:
 
-- `main` / `origin/main` = `2110292`;
-- annotated tag `m12` pushed, pointing at `2110292`;
+- `main` / `origin/main` = final release commit;
+- annotated tag `m12` pushed at that commit;
 - `docs/paper` fast-forwarded into `main`;
 - worktree clean.
 

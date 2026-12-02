@@ -111,6 +111,8 @@ and the audit command above.
 - [`docs/M12.4.md`](docs/M12.4.md) — M12.4 clean-clone reproduction and tested commands
 - [`docs/M12-review.md`](docs/M12-review.md) — M12 final review: complete under amended DoD
 - [`docs/M12-DoD.md`](docs/M12-DoD.md) — DoD amendment: T8 and 25/30 explicit deviations
+- [`docs/FINAL-review.md`](docs/FINAL-review.md) — whole-project final review and release verdict
+- [`docs/RELEASE.md`](docs/RELEASE.md) — M12 release note, claims, deviations and reproduction
 - [`docs/M12.3.md`](docs/M12.3.md) — M12.3 demo script and 1.52 s transcript
 - [`docs/certificate-v1.md`](docs/certificate-v1.md) — the wire format
 - [`docs/ast-json.md`](docs/ast-json.md) — canonical AST JSON used for `program_hash`

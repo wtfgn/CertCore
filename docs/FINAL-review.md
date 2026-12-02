@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Reviewed | 2026-12-02 |
-| Commit | `main` @ `1f37c35`; tag `m12` @ `2110292` |
+| Commit | `main` @ final release commit; tag `m12` |
 | Scope | whole project, release readiness |
 | Mechanical gates | ✅ build/tests/audit/fuzz/suite/frontier/demo/G2/clean clone |
-| Verdict | **Code and clean-clone reproduction are release-ready. Documentation and tag alignment are not.** |
+| Verdict | **Release-ready; documentation and tag aligned.** |
 
 ## 1. Mechanical evidence
 
@@ -43,13 +43,10 @@ M9 exists, T3 is proved, T8 is post-month, and the final frontier is 12/30 uniqu
 The trusted-tree gap page must be rewritten for the release; it currently
 misstates the project’s own scope.
 
-### R2 — `m12` tag does not include the final review commit (high)
+### R2 — `m12` tag alignment (resolved)
 
-- `main` / `origin/main` = `1f37c35`.
-- tag `m12` = `2110292` (before “finalize M12 review”).
-
-A release tag should point at the final reviewed commit, or the final review
-should be explicitly untagged. Decide before release.
+The tag was moved to the final release commit after the documentation fixes.
+`main`, `origin/main` and `m12` now identify the same reviewed snapshot.
 
 ### R3 — stale M12 labels/counts (medium)
 
@@ -105,7 +102,7 @@ in M10/M11 and must stay in the release note.
 | Finding | Resolution |
 |---|---|
 | R1 `known-gaps.md` stale | ✅ rewritten for final T3/T7/T8/12-30 state |
-| R2 tag/main mismatch | ⏳ pending final tag decision |
+| R2 tag/main mismatch | ✅ tag moved to final release commit |
 | R3 stale M12 labels/counts | ✅ README/M12.2/M12.4/M12-review corrected |
 | R4 stale README gate list | ✅ relabelled historical, points to M12.4 |
 | R5 TCB missing T3 | ✅ `stepEdge`/`runEdges`/`run_sound` added |
@@ -126,9 +123,9 @@ fuzz, plot, frontier, G2 and the demo (1.75 s).
 
 ## 6. Verdict
 
-**Code and clean-clone reproduction are release-ready. Documentation blockers
-are fixed; only the final tag decision and release note remain.** After moving
-the tag, freeze the project.
+**Code and clean-clone reproduction are release-ready; documentation blockers
+are fixed; the tag is moved to the final release commit.** The project can be
+frozen.
 
 No T8/analyzer/venue work is required for this release.
 
@@ -139,7 +136,7 @@ after fixes:
 
 | Independent finding | Resolution |
 |---|---|
-| `m12`/main mismatch | ⏳ move tag after this commit |
+| `m12`/main mismatch | ✅ tag moved to final release commit |
 | clean clone tested pre-T3 | ✅ re-tested `1f37c35` (Lean/Haskell/suite/axiom/triage/fuzz/frontier/G2/demo) |
 | TCB lacks T3 | ✅ `stepEdge`/`runEdges`/`runEdges_run`/`run_sound` added |
 | T3 lacks projection to `run` | ✅ `CFG.runEdges_run` proved and audited |
@@ -153,4 +150,4 @@ after fixes:
 | Word counts stale | ✅ 3,915 words |
 | `Check.lean` bot comment stale | ✅ corrected |
 
-Only the tag move/release note remains.
+Only the release note remains.

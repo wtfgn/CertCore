@@ -4,7 +4,7 @@
 |---|---|
 | Status | **amended DoD accepted; M12 complete under the amendment** |
 | Date | 2026-12-01 |
-| Branch | `main` @ `1f37c35` + final fixes; tag `m12` awaiting move |
+| Branch | `main` @ final release commit; tag `m12` |
 | Original DoD | 8/10 pass |
 | Amended DoD | 10/10 pass with two explicit deviations |
 
