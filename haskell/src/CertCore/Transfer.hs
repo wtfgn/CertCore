@@ -43,11 +43,11 @@ lenInterval lengths a
     n = lengths a
 
 evalExprOn :: (Int -> Int) -> [Text] -> [Int] -> Abs -> Expr -> Interval
-evalExprOn lengths vars arrays abs e =
+evalExprOn lengths vars arrays st e =
   case e of
     Const n -> toInterval n
     Var x
-      | x `elem` vars -> M.findWithDefault top x (absVars abs)
+      | x `elem` vars -> M.findWithDefault top x (absVars st)
       | otherwise -> top
     Add l r -> add (eval l) (eval r)
     Sub l r -> sub (eval l) (eval r)
@@ -55,38 +55,38 @@ evalExprOn lengths vars arrays abs e =
     Div l r -> divide (eval l) (eval r)
     Read a _ ->
       let ai = fromInteger a
-       in if ai `elem` arrays then M.findWithDefault top ai (absMem abs) else top
+       in if ai `elem` arrays then M.findWithDefault top ai (absMem st) else top
     Len a ->
       let ai = fromInteger a
        in if ai `elem` arrays then lenInterval lengths ai else top
   where
-    eval = evalExprOn lengths vars arrays abs
+    eval = evalExprOn lengths vars arrays st
 
 assignAbsOn :: (Int -> Int) -> [Text] -> [Int] -> Abs -> Text -> Expr -> Abs
-assignAbsOn lengths vars arrays abs x e =
-  abs {absVars = M.insert x (evalExprOn lengths vars arrays abs e) (absVars abs)}
+assignAbsOn lengths vars arrays st x e =
+  st {absVars = M.insert x (evalExprOn lengths vars arrays st e) (absVars st)}
 
 storeAbsOn :: [Int] -> Abs -> Integer -> Abs
-storeAbsOn _ abs a =
-  abs {absMem = M.insert (fromInteger a) top (absMem abs)}
+storeAbsOn _ st a =
+  st {absMem = M.insert (fromInteger a) top (absMem st)}
 
 refineAbs :: [Text] -> Abs -> BExp -> Bool -> Abs
-refineAbs vars abs b positive =
+refineAbs vars st b positive =
   case b of
     Cmp op (Var x) (Const c) ->
       if x `elem` vars
-        then abs {absVars = M.insert x (refineVar (M.findWithDefault top x (absVars abs)) op c positive) (absVars abs)}
-        else abs
+        then st {absVars = M.insert x (refineVar (M.findWithDefault top x (absVars st)) op c positive) (absVars st)}
+        else st
     Cmp op (Const c) (Var x) ->
       if x `elem` vars
-        then abs {absVars = M.insert x (refineVar (M.findWithDefault top x (absVars abs)) (swapCmp op) c positive) (absVars abs)}
-        else abs
+        then st {absVars = M.insert x (refineVar (M.findWithDefault top x (absVars st)) (swapCmp op) c positive) (absVars st)}
+        else st
     And l r ->
       if positive
-        then refineAbs vars (refineAbs vars abs l True) r True
-        else abs
-    Not x -> refineAbs vars abs x (not positive)
-    _ -> abs
+        then refineAbs vars (refineAbs vars st l True) r True
+        else st
+    Not x -> refineAbs vars st x (not positive)
+    _ -> st
 
 bleAbs :: [Text] -> [Int] -> Abs -> Abs -> Bool
 bleAbs vars arrays a b =

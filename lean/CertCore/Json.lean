@@ -75,6 +75,23 @@ def escapeBytes : List UInt8 -> List UInt8
 def quoteBytes (s : String) : List UInt8 :=
   [34] ++ escapeBytes s.toUTF8.toList ++ [34]
 
+/-- Insert `p` into `ps`, keeping object keys ascending under `String.compare`. -/
+def insertField (p : String × JValue) : List (String × JValue) → List (String × JValue)
+  | [] => [p]
+  | q :: qs =>
+      match String.compare p.1 q.1 with
+      | .lt => p :: q :: qs
+      | _ => q :: insertField p qs
+
+/-- Sort object fields by key.
+
+The canonical byte renderer applies this, so the bytes used for `program_hash`
+are lexicographic-by-key and do not depend on the order a caller used to build
+an `.object`. Callers of `renderBytes` do not need to hand-sort their fields. -/
+def sortFields : List (String × JValue) → List (String × JValue)
+  | [] => []
+  | p :: ps => insertField p (sortFields ps)
+
 mutual
 
 def renderBytesFuel : Nat -> JValue -> List UInt8
@@ -86,7 +103,7 @@ def renderBytesFuel : Nat -> JValue -> List UInt8
   | fuel + 1, .array xs =>
       [91] ++ renderBytesList fuel xs ++ [93]
   | fuel + 1, .object fields =>
-      [123] ++ renderBytesFields fuel fields ++ [125]
+      [123] ++ renderBytesFields fuel (sortFields fields) ++ [125]
 
 def renderBytesList (fuel : Nat) : List JValue -> List UInt8
   | [] => []

@@ -123,13 +123,13 @@ outgoing i p =
     Branch b t e -> [Edge p (EAssume b True) t, Edge p (EAssume b False) e]
 
 transferEdge :: (Int -> Int) -> [Text] -> [Int] -> EdgeCmd -> Abs -> Abs
-transferEdge lengths vars arrays ec abs =
+transferEdge lengths vars arrays ec st =
   case ec of
-    EAtomic ASkip -> abs
-    EAtomic (AAssign x e) -> assignAbsOn lengths vars arrays abs x e
-    EAtomic (AStore a _ _) -> storeAbsOn arrays abs a
-    EAtomic (AAssert _) -> abs
-    EAssume b positive -> refineAbs vars abs b positive
+    EAtomic ASkip -> st
+    EAtomic (AAssign x e) -> assignAbsOn lengths vars arrays st x e
+    EAtomic (AStore a _ _) -> storeAbsOn arrays st a
+    EAtomic (AAssert _) -> st
+    EAssume b positive -> refineAbs vars st b positive
 
 -- | Worklist fixpoint. The fuel bound is a temporary safeguard until M5.4
 -- widening; exceeding it is reported rather than silently returning a wrong
@@ -147,16 +147,16 @@ analyze lengths vars arrays fuel p =
                 case M.lookup q states of
                   Nothing -> go n states rest
                   Just st ->
-                    let step (states', work') edge =
+                    let step (acc, wl) edge =
                           let dst = edgeDst edge
                               new = transferEdge lengths vars arrays (edgeCmd edge) st
-                           in case M.lookup dst states' of
-                                Nothing -> (M.insert dst new states', work' ++ [dst])
+                           in case M.lookup dst acc of
+                                Nothing -> (M.insert dst new acc, wl ++ [dst])
                                 Just old ->
                                   let merged = if dst <= q then widenAbs old new else joinAbs old new
                                    in if bleAbs vars arrays merged old
-                                        then (states', work')
-                                        else (M.insert dst merged states', work' ++ [dst])
+                                        then (acc, wl)
+                                        else (M.insert dst merged acc, wl ++ [dst])
                         outs = outgoingFrom cfg q
                         (states', work') = foldl step (states, rest) outs
                      in go (n - 1) states' work'
@@ -192,18 +192,18 @@ analyzeLabeled lengths vars arrays fuel depth p =
                 case M.lookup (q, l) states of
                   Nothing -> go n states rest
                   Just st ->
-                    let step (states', work') edge =
+                    let step (acc, wl) edge =
                           let dst = edgeDst edge
                               l' = nextLabel (edgeCmd edge) l
                               key = (dst, l')
                               new = transferEdge lengths vars arrays (edgeCmd edge) st
-                           in case M.lookup key states' of
-                                Nothing -> (M.insert key new states', work' ++ [key])
+                           in case M.lookup key acc of
+                                Nothing -> (M.insert key new acc, wl ++ [key])
                                 Just old ->
                                   let merged = if dst <= q then widenAbs old new else joinAbs old new
                                    in if bleAbs vars arrays merged old
-                                        then (states', work')
-                                        else (M.insert key merged states', work' ++ [key])
+                                        then (acc, wl)
+                                        else (M.insert key merged acc, wl ++ [key])
                         outs = outgoingFrom cfg q
                         (states', work') = foldl step (states, rest) outs
                      in go (n - 1) states' work'

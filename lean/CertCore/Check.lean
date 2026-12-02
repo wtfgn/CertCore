@@ -252,7 +252,7 @@ def Diagnostic.initBot {Abs : Type} (point : Point) (label : Label)
   { kind := .init, point := some point, label := some label, edge := none,
     expected := some expected, actual := none, detail := "entry state is bot" }
 
-/-- Check `ble (initOf p) (at entry)` for every label at the entry point.
+/-- Check `ble (initOf p) (at entry)` for every label in the supplied list.
 Missing labels are `⊤`; an explicit `bot` entry cannot contain the initial
 state, so it is rejected. -/
 def checkInitFrom (D : CertDomain) (p : Program) (cert : Certificate D.Abs) :
@@ -268,7 +268,12 @@ def checkInitFrom (D : CertDomain) (p : Program) (cert : Certificate D.Abs) :
           else
             .error (Diagnostic.init cert.entry.point l (D.initOf p) a)
 
-/-- The init obligation for all labels of the certificate. -/
+/-- The init obligation for the entry label only.
+
+A run starts at `(cert.entry.point, cert.entry.label)`, so only that label's
+state must contain the program's initial state; the other labels at the entry
+point are never the starting label, and their states are governed by the edge
+obligations. -/
 def checkInit (D : CertDomain) (p : Program) (cert : Certificate D.Abs) :
     CheckResult D.Abs Unit :=
   checkInitFrom D p cert [cert.entry.label]

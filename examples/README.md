@@ -17,8 +17,8 @@ M10.1 grows the suite to ~30 programs in five families (plan §13.1):
 | Straight-line arithmetic | 6 | Baseline; overflow cases |
 | Loops needing widening | 6 | Where intervals lose precision |
 | Array bounds | 6 | The classic safety property |
-| Path-sensitive (intervals provably fail; labels win) | 8 | The C3/C4 experiment |
-| Small realistic kernels (binary search, bubble sort, string copy, gcd) | 4 | Plausibility |
+| Path-sensitive (intervals provably fail; labels win) | 6 | The C3/C4 experiment |
+| Small realistic kernels (binary search, bubble sort, string copy, gcd) | 6 | Plausibility |
 
 ## Naming
 

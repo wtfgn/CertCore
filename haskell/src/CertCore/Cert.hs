@@ -104,7 +104,7 @@ pointStateJson p label st =
     ]
 
 stateCellJson :: [Text] -> [Int] -> Maybe Abs -> Text
-stateCellJson vars arrays Nothing = jsonObject [("kind", jsonQuote "bot")]
+stateCellJson _ _ Nothing = jsonObject [("kind", jsonQuote "bot")]
 stateCellJson vars arrays (Just a) = stateJson vars arrays a
 
 pointStateJsonCell :: [Text] -> [Int] -> Integer -> Integer -> Maybe Abs -> Text

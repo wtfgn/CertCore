@@ -16,7 +16,9 @@ The command writes only the canonical JSON bytes to stdout; `certcore hash
 Rules:
 
 - compact JSON, no insignificant whitespace;
-- object keys in the order shown below (lexicographically sorted);
+- object keys in the order shown below (lexicographically sorted); the canonical
+  byte renderer (`CertCore.Json.renderBytes`) sorts object keys itself, so the
+  order is independent of construction order;
 - integers only; program points and array numbers are decimal integers;
 - `arrays` is in declaration order;
 - no certificate or hash content is inside the AST.

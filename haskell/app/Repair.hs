@@ -86,7 +86,7 @@ main = do
       exitFailure
 
 run :: FilePath -> FilePath -> FilePath -> Int -> IO ()
-run progPath astPath certPath depth = do
+run progPath astPath certPath depthArg = do
   progAbs <- makeAbsolute progPath
   astAbs <- makeAbsolute astPath
   certAbs <- makeAbsolute certPath
@@ -95,7 +95,7 @@ run progPath astPath certPath depth = do
     Left err -> do
       TIO.hPutStrLn stderr ("malformed program: " <> T.pack err)
       exitWith (ExitFailure 2)
-    Right p -> runWith p progAbs certAbs depth
+    Right p -> runWith p progAbs certAbs depthArg
   where
     runWith p progAbs certAbs depth = do
       case analysis depth p of
