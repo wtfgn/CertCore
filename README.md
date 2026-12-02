@@ -56,7 +56,7 @@ $ python bench/run_frontier.py
 $ python bench/demo.py
 ```
 
-Prerequisites: Lean 4.36.0 via elan, GHC 9.10.3 + cabal 3.16+, Python 3.10+
+Prerequisites: Lean 4.36.0 via elan, GHC 9.10.3 + cabal 3.12.1+, Python 3.10+
 standard library only. No Mathlib, no pip packages. `run_frontier.py` needs the
 Haskell side built first.
 
@@ -105,12 +105,12 @@ and the audit command above.
 - [`docs/certcore-project-plan.md`](docs/certcore-project-plan.md) — the *what* and *why*
 - [`docs/certcore-roadmap.md`](docs/certcore-roadmap.md) — the *when*; it governs scheduling
 - [`docs/THEOREMS.md`](docs/THEOREMS.md) — the theorem contract, T1–T10
-- [`docs/M12.1.md`](docs/M12.1.md) — M12.1 theorem reconciliation: T3 proved edge-annotated, T8 todo
+- [`docs/M12.1.md`](docs/M12.1.md) — M12.1 theorem reconciliation: T3 proved edge-annotated, T8 post-month
 - [`docs/paper-draft.md`](docs/paper-draft.md) — M12.2 eight-page paper draft
 - [`docs/M12.2.md`](docs/M12.2.md) — M12.2 scope and limitations
 - [`docs/M12.4.md`](docs/M12.4.md) — M12.4 clean-clone reproduction and tested commands
-- [`docs/M12-review.md`](docs/M12-review.md) — M12 review: DoD not met (12/30 unique, T8 todo)
-- [`docs/M12-DoD.md`](docs/M12-DoD.md) — DoD conformity: T8 and 25/30 blockers
+- [`docs/M12-review.md`](docs/M12-review.md) — M12 final review: complete under amended DoD
+- [`docs/M12-DoD.md`](docs/M12-DoD.md) — DoD amendment: T8 and 25/30 explicit deviations
 - [`docs/M12.3.md`](docs/M12.3.md) — M12.3 demo script and 1.52 s transcript
 - [`docs/certificate-v1.md`](docs/certificate-v1.md) — the wire format
 - [`docs/ast-json.md`](docs/ast-json.md) — canonical AST JSON used for `program_hash`
@@ -164,7 +164,11 @@ and the audit command above.
 - [`docs/TCB.md`](docs/TCB.md) — final trusted-computing-base page
 - [`docs/prior-art.md`](docs/prior-art.md) — what is borrowed, what is ours
 
-## Reproducing the gates locally
+## Historical exhaustive gate list
+
+The authoritative tested path is [`docs/M12.4.md`](docs/M12.4.md). The list below
+is retained as a historical per-file inventory; it predates M11 and omits the
+adversarial decoder/triage gates, so do not treat it as the release checklist.
 
 ```console
 $ lake build                                     # must succeed, no warnings

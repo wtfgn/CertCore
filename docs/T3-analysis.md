@@ -54,8 +54,8 @@ run_sound :
 ```
 
 This is a genuine trace-soundness theorem: `transferStar` consumes the recorded
-edges, and `D.transfer_sound` + `D.P_step` provide the induction step. A
-projection theorem can recover the ordinary `run` result.
+edges, and `D.transfer_sound` + `D.P_step` provide the induction step. The
+projection theorem `CFG.runEdges_run` recovers the ordinary `run` result.
 
 This changes T3’s statement (from `run n` to `runEdges`). That is preferable to
 claiming T3 by substituting `run_inv`, which has a different type and purpose.
@@ -74,9 +74,10 @@ claiming T3 by substituting `run_inv`, which has a different type and purpose.
 Implemented and proved:
 
 - `Semantics.stepEdge` and `CFG.runEdges` record the `EdgeCmd` list;
+- `CFG.runEdges_run` projects `runEdges` to ordinary `run`;
 - `Proofs.run_sound` proves `D.P` and `D.gamma` preservation over
   `transferStar D edges a`;
-- `#print axioms run_sound` is `[propext, Quot.sound]`.
+- `#print axioms run_sound` and `runEdges_run` are `[propext, Quot.sound]`.
 
 The edge-annotated statement is now T3’s statement in `THEOREMS.md`. This does
 not close T8, which remains open.

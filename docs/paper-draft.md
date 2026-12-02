@@ -13,7 +13,7 @@ decides whether that certificate proves a program safe. The trusted side is Lean
 boundary. The kernel is generic over a `CertDomain` interface, so the same
 checker is used for intervals, products, and label-carrying states.
 
-We report the engineering artifact at tag `m11`: a 30-program benchmark suite,
+We report the engineering artifact at tag `m12`: a 30-program benchmark suite,
 a 90-configuration analyzer-to-checker frontier, 10,000 mutated certificates with
 zero accepted mutations and zero crashes, and a completed theorem contract with
 explicit statuses. The central theorem, `check_sound`, is proved and its
@@ -176,7 +176,8 @@ not a binary oracle of program safety.
 
 ## 3. Theorems
 
-The contract has ten entries. T1–T6, T8–T10 are in-month; T7 is post-month.
+The contract has ten entries. T1–T6, T9 and T10 are in-month; T8 is post-month;
+T7 is post-month.
 
 | ID | Result | Status |
 |---|---|---|
@@ -187,7 +188,7 @@ The contract has ten entries. T1–T6, T8–T10 are in-month; T7 is post-month.
 | T5 | `check_sound` | proved |
 | T6 | product soundness | proved |
 | T7 | reduced-product soundness | post-month |
-| T8 | `encode_accepts`: invariant encoder completeness | **todo** |
+| T8 | `encode_accepts`: invariant encoder completeness | post-month |
 | T9 | `label_sim`: instrumented-step simulation | proved |
 | T10 | `decode_sound`: total decoder soundness | proved |
 
@@ -274,15 +275,17 @@ runEdges cfg n p s = some (edges, q, s')
 ```
 
 and proved `run_sound` over `transferStar D edges a`, including `P` and `gamma`
-preservation. This is a genuine trace-soundness theorem, but it is a **statement
+preservation. `CFG.runEdges_run` projects the edge-annotated run back to ordinary
+`run`. This is a genuine trace-soundness theorem, but it is a **statement
 revision**, not a proof of the literal plan statement. The audit footprint is
-`[propext, Quot.sound]`.
+`[propext, Quot.sound]` for both `run_sound` and `runEdges_run`.
 
 **T8 (`encode_accepts`).** Soundness alone is satisfied by a checker that rejects
 everything. A usability theorem would say that every genuine inductive invariant
 has a certificate the checker accepts, given an entailment hypothesis. No
 invariant encoder or `encode_accepts` declaration exists; `CertJson.encode` is
-only the wire encoder for a certificate the analyzer already built. T8 is open.
+only the wire encoder for a certificate the analyzer already built. T8 is
+post-month.
 
 **T7.** The reduced-product theorem is post-month. The product instance exists
 and is proved (T6), but no reduction is claimed.
@@ -381,7 +384,7 @@ would touch the whole arithmetic proof stack.
 
 ### 4.6 Verification
 
-At tag `m11`: `lake build` 67 jobs, 40/40 Lean tests, the exact `check_sound`
+At tag `m12`: `lake build` 67 jobs, 40/40 Lean tests, the exact `check_sound`
 axiom footprint, and the 10,000-mutation zero-accept/zero-crash result. CI runs
 the suite validator, frontier harness, fuzzer, triage, plot, failure analysis,
 adversarial decoder test and axiom-footprint gate.
@@ -432,7 +435,7 @@ production `D × Flat(K)` product. The product instance exists and is proved, bu
 the experimental analyzer path uses label-aware routing. Claims about “product
 precision” must not be read into the 31-accept number.
 
-**T3 is proved with a revised statement; T8 is open.** T3’s literal `run n`
+**T3 is proved with a revised statement; T8 is post-month.** T3’s literal `run n`
 statement was not definable because `run` erases the branch choice; the proved
 `run_sound` uses `runEdges`. There is no `encode_accepts`/invariant encoder.
 `CertJson.encode` is a wire encoder, not T8. Soundness (T5) is proved;
@@ -530,9 +533,9 @@ CertCore is a small, auditable certificate kernel for abstract interpretation.
 The trusted checker proves `check_sound` with an exact `[propext, Quot.sound]`
 footprint; the untrusted Haskell analyzer finds certificates; the artifact ships
 a 30-program suite, a 90-configuration frontier, a 10,000-mutation fuzzer and a
-reproducible plot. The result is deliberately bounded: T8 is open, T3 uses an
-edge-annotated statement, T7 is post-month, C3 is routing-only, and the frontier
-still rejects ten safe programs. Those limits are part of the artifact, not
+reproducible plot. The result is deliberately bounded: T8 is post-month, T3 uses
+an edge-annotated statement, T7 is post-month, C3 is routing-only, and the
+frontier still rejects ten safe programs. Those limits are part of the artifact, not
 footnotes.
 
 ## References

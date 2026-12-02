@@ -1,7 +1,7 @@
 # TCB — what is trusted, and why
 
 One page. Every trusted component, every trusted translation, and the audit
-command. Finalised in M11.5 after the M10 bot-edge fix.
+command. Finalised in M11.5; T3 additions extend it in M12.
 
 ## Inside the trusted base
 
@@ -12,7 +12,7 @@ command. Finalised in M11.5 after the M10 bot-edge fix.
 | `I32` | `I32.lean` (M1.1) | Defines machine arithmetic. Overflow is observable, and the wrap model is proved to agree with the checked one. |
 | Parser | `.imp` parser `ImpParser.lean` (M4.5a); JSON parser `Json.lean` (M4.2) | Both frontends are in-tree and written in Lean. A parser bug changes what "safe" means (plan §10.1, D5). |
 | Compiler / CFG frontend | `Semantics.lean` (M1.6) | Lowers the AST to the CFG the semantics runs; a bug changes what the program means. `Cmd.compile` takes a size bound and uses a proof-carrying `place`, so no write is silently dropped. `Program.checkWF`/`compileChecked` validate source WF before allocation; `Program.compile_wf` proves successor range. |
-| Semantics (`eval`, `step`, `run`, `Safe`, `edges`) | `Semantics.lean` (M1) | *Defines* the safety property. `CFG.step_edge` connects `step` to the checker's edges. |
+| Semantics (`eval`, `step`, `run`, `Safe`, `edges`) | `Semantics.lean` (M1) | *Defines* the safety property. `CFG.step_edge` connects `step` to the checker's edges. T3 adds trusted `stepEdge`/`runEdges` (edge-annotated execution) and the `runEdges_run` projection to ordinary `run`. |
 | Interval domain (values, inclusion, meet, join, top, division) | `Domain/Interval.lean` (M2.1–M2.5, F3/F4) | Defines the boxes, `gamma`, `ble` (sound **and** complete), `meet`, `join`, `top`, and singleton division. A bug here changes a verdict. |
 | Interval transfer and instance | `Domain/IntervalTransfer.lean`, `Domain/IntervalArrays.lean`, `Domain/IntervalInstance.lean` (M2.6–M2.8, F1/F3/F6) | The **single** trusted transfer (`evalExprAbsOn`/`assignAbsOn`), the support-restricted instance (`bleAbs`/`joinAbs`/`transferAbs`), the checker interface (`entails`, `initOf`, `P_step`), guard refinement, the array helpers (`lenInterval`, `idxWithin`), and the emptiness test `isBot`/`isBot_sound` used to skip infeasible bot-target edges. |
 | Certificate type + decoder | `Cert.lean` (M3.1 type; M4 decoder) | Holds the untrusted analyzer's states; the decoder must be total. |
@@ -90,3 +90,14 @@ cannot sit in the trusted tree even if the audit script is not run.
   `isBot_sound`.
 - The Haskell analyzer, repair loop, emitter and Python fuzzer/plot remain
   outside the TCB; the checker re-decodes and re-verifies every certificate.
+
+## M12 T3 additions
+
+- `Semantics.stepEdge`/`CFG.runEdges` are trusted executable code: they record
+  the actual `EdgeCmd` sequence taken by a run.
+- `CFG.runEdges_run` projects that run back to ordinary `run`.
+- `Proofs.run_sound` is the T3 theorem over that trace (`D.P` and `D.gamma`
+  preservation through `transferStar`). The plan's literal `run n` statement was
+  revised because `run` erases edge choice.
+- `run_sound`, `runEdges_run` and `check_sound` all audit at
+  `[propext, Quot.sound]`.

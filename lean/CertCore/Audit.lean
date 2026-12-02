@@ -77,6 +77,7 @@ namespace CertCore
 
 /-! ## M3.7: T5 checker soundness -/
 
+#print axioms CFG.runEdges_run
 #print axioms run_sound
 #print axioms check_sound
 

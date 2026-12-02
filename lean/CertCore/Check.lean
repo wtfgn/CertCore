@@ -277,12 +277,12 @@ def checkInit (D : CertDomain) (p : Program) (cert : Certificate D.Abs) :
 
 For every CFG edge and the flat label 0, check
 `ble (transfer c (at src)) (at dst)`. M3 is flat-label only; branch-history
-successor labels and the multi-label loop are M9.3. A
-missing target state is `⊤`; an explicit `bot` target is a failure unless the
-source is itself unreachable (`bot`), in which case the edge is skipped.
+successor labels and multi-label routing are M9.3. A missing target state is
+`⊤`; an explicit `bot` target is accepted only when `D.isBot expected` proves the
+transfer empty. A source that is itself unreachable (`bot`) is skipped.
 
-Labels are checked by `List.range cert.labels`; the shape contract guarantees
-`labels = 1` in M3. -/
+Labels are checked by `List.range cert.labels`; the shape contract guarantees a
+positive power-of-two label count (M9). -/
 
 /-- Edge obligations for one edge, over every label. -/
 def checkEdgeLabels (D : CertDomain) (p : Program) (cert : Certificate D.Abs)

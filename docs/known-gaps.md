@@ -1,73 +1,62 @@
 # known-gaps
 
 Anything in the trusted tree that is not proved, or is proved only under a
-stated limitation, is recorded here. `main` never carries an undocumented gap
-(roadmap §2, rule 5).
+stated limitation, is recorded here. `main` never carries an undocumented gap.
 
-Format: one row per gap, with the lemma/theorem it blocks, the milestone that
-owns it, and whether it is a *deferral* (planned) or a *limitation* (won't fix).
+## Trusted-tree status
 
-| # | Gap | Blocks | Owner | Kind | Resolution |
-|---|---|---|---|---|---|
-| — | *(no `sorry`; the F1 interface fields are proved for intervals; the audit is clean after F2)* | — | — | — | Every listed trusted lemma depends on `[propext, Quot.sound]` or smaller; CI fails on `Classical.choice`/`sorryAx`. T8's generic completeness field is a pending M4 contract decision (see the limitation below). |
+- No `sorry` in the trusted tree; `lake build` and the 40/40 tests pass.
+- `check_sound` and `run_sound` both have axiom footprint
+  `[propext, Quot.sound]`; the exact `check_sound` gate is CI-enforced.
+- T1–T6, T9 and T10 are proved. T3 is proved in the **edge-annotated**
+  `runEdges` form; the plan's literal `run n` statement is not definable because
+  `run` erases branch choice.
+- T7 (reduced product) and T8 (`encode_accepts`) are **post-month**.
 
-## Standing limitations (not gaps)
+## Deferred theorems
 
-These are true by design and will be documented in the write-up rather than
-fixed:
+- **T7 — reduced product.** No reduction or certificate hint recording is
+  implemented. T6 product soundness is proved.
+- **T8 — `encode_accepts`.** There is no invariant type, `encode`,
+  `IsPostFixpoint`, or `InvariantEntailsSafety`. `CertJson.encode` is only the
+  wire encoder. A real T8 needs an invariant/certificate pipeline proof, not a
+  wrapper around T5. It is not needed for soundness.
+
+## Measured frontier limitation
+
+The M10 artifact certifies **12 unique programs out of 30** (31/90
+configurations). The ten safe programs never certified at any depth are listed
+in `M10.5.md`; the causes are interval widening, array-content loss and
+multiplication precision. The original DoD asked for ≥25/30 unique; that line was
+explicitly amended in `M12-DoD.md`, not reclassified.
+
+## Standing limitations
 
 - **Arithmetic transfer collapses to `top` on endpoint overflow**, and
-  multiplication and division are `top` at M2.8. This is a precision limitation,
-  not a soundness one: T4c is proved for the conservative transfer, and the
-  checker's safety obligations separately rule out overflow on accepted
-  executions. Array read/len became precise at M2.7. Store transfer sets the
-  written array to `top`; the join-with-value refinement is deferred because it
-  needs additional `Array.getD`/`set` lemmas. A finer multiplication/division
-  and store transfer is later precision work.
-
-- **Conditions are strict.** `BExp.and`/`or` evaluate both operands, so a
-  guard-protected partial operation inside a condition
-  (`x != 0 && 10 / x > 1`) is not expressible; use the statement-level idiom
-  `if (x != 0) { y := 10 / x; }`. This is a language choice (unconditional
-  safety obligations), not a missing proof.
-- **`entails` is conservative (F1/M3.6).** The interval test certifies constants,
-  variables, `+`/`-` with finite endpoint sums, exact `len` for in-support arrays,
-  comparisons, and `not`/`and`/`or`; `*`, `/`, and array reads remain `none`. A
-  safe program whose assert or divisor needs one of those is rejected, not
-  accepted. Extending the test is precision work, not a soundness fix.
-- **The v1 `mem` map is optional (F5).** An analyzer that omits it gives every
-  array the `top` summary; a read then has no content precision. This is
-  precision loss, not unsoundness. The M5 emitter should emit summaries for the
-  arrays it reads, and the M4.2 decoder must reject unknown array numbers and
-  malformed intervals as specified in `certificate-v1.md` §5.1.
-- **T8's generic inclusion half is not yet in the interface.** `Interval.ble_complete`
-  is proved for the interval value type, but `bleAbs_complete` (finite-support
-  `Abs`) and a `CertDomain.ble_complete` field are absent. M4 must either state
-  T8 for the interval instance after proving `bleAbs_complete`, or add a
-  completeness field/hypothesis. `check` exists; `encode` is M4, so this is a
-  contract decision, not a missing proof of T8.
-- **Safety entailment is conservative (M3.6).** The checker's structural
-  `exprSafe` predicates are discharged by `entails`, which handles constants,
-  variables, `+`/`-`, exact `len`, and comparisons but not multiplication or
-  division *inside an assert*. Such programs are rejected, not accepted
-  unsoundly. A branch guard's division preconditions are checked via
-  `bexpDefined`. `add`/`sub` overflow and division-by-zero/`min/-1` are checked;
-  multiplication in a safety-relevant expression is a precision gap, not a
-  soundness gap.
-- Inclusion is incomplete for octagons (when they exist): the checker may
-  reject a valid invariant. See [`NONGOALS.md`](NONGOALS.md).
-- Certificates of unsafety are out of scope: the protocol proves safety
-  properties, it does not produce counterexample certificates.
-- **M3 is flat-label only.** `Certificate.wellFormed` requires `labels = 1`;
-  multi-label and branch-history certificates are rejected as malformed until
-  M9.3 adds the trusted label update. This is a deliberate M3 limitation, not a
-  soundness gap: T5 is stated for the unlabelled semantics. The M4 encoder uses
-  `encode?` to reject non-flat labels rather than emitting branch-history bytes
-  the decoder would reject.
-- **M4.5a parser rejects point-free syntax.** Empty programs, empty blocks and
-  `if` without `else` are rejected until the AST has a point-free empty command.
-  Synthetic skip points were removed because they changed source point numbering
-  and `program_hash`.
-- Label partitions are restricted to the finite schemes fixed by the trusted
-  semantics; user-supplied partition functions are not accepted (see
-  [`certificate-v1.md`](certificate-v1.md), "Open items").
+  multiplication/division are `top` at M2.8. This is precision, not soundness:
+  T4c is proved for the conservative transfer and accepted executions separately
+  rule out overflow. Store transfer sets the written array to `top`; finer
+  array-content transfer is precision work.
+- **`entails` is conservative.** It handles constants, variables, `+`/`-`,
+  exact `len` for in-support arrays, comparisons and Boolean structure; `*`, `/`
+  and array reads are declined. A safe program needing those is rejected, not
+  accepted unsoundly.
+- **T4 is interval-only.** Product soundness is generic (T6), but no second
+  safety-proving domain is evaluated. Octagons are post-month.
+- **C3 is routing-only.** The label frontier measures branch-history
+  routing/bookkeeping, not a production `D × Flat(K)` product path. The product
+  carrier exists; the C3 claim is narrowed in `M9-F1A-design.md`.
+- **Label partitions are finite.** Branch-history-depth schemes are the
+  supported partitions; user-supplied partition functions are not accepted.
+- **Unsafe certificates are out of scope.** The protocol proves safety; it does
+  not produce counterexample certificates.
+- **Parser limitations.** Empty programs/blocks and `if` without `else` are not
+  in the surface grammar; synthetic skip points were removed because they
+  changed source point numbering and `program_hash`.
+- **Mutation fuzzing is distribution-bound.** 8,400/10,000 mutations are
+  malformed/hash/structural; 1,600 reach the semantic checker. Zero accepts is
+  evidence over that distribution, not a universal robustness proof.
+- **Timing is coarse.** Frontier times are one run per configuration including
+  process startup; `ble` is a separate microbenchmark. No confidence intervals.
+- **Paper is not venue-formatted.** The 8-page target is an estimate
+  (~3,915 words plus tables), not a typeset result.

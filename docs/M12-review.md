@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Reviewed | 2026-12-02 (final post-merge pass) |
-| Branch | `main` @ `2110292`; tag `m12` |
+| Branch | `main` @ `1f37c35` + final fixes; tag `m12` awaiting move |
 | Base | `m11` @ `9ef43ec` |
 | Scope | M12.1, M12.2, M12.3, M12.4 and the §14 DoD |
 | Verdict | **M12 is complete under the accepted amended DoD.** Original DoD: 8/10; amended DoD: 10/10 with T8 and 25/30 as explicit deviations. |
@@ -12,10 +12,10 @@
 
 | Subtask | Status | Finding |
 |---|---|---|
-| M12.1 `THEOREMS.md` | **complete as a contract** | T3 proved edge-annotated; T8 still todo; fails DoD only on T8 |
-| M12.2 paper draft | **expanded draft** | ~3,896 words / ~7.8 pages + tables; 13 references; venue formatting not checked |
+| M12.1 `THEOREMS.md` | **complete as a contract** | T3 proved edge-annotated; T8 post-month; fails original DoD only on T8 |
+| M12.2 paper draft | **expanded draft** | ~3,915 words / ~7.8 pages + tables; 13 references; venue formatting not checked |
 | M12.3 demo script/recording | **complete** | `bench/demo.py`; 1.52 s; transcript in `docs/demo.md` |
-| M12.4 README/reproduction | **complete** | clean-clone path tested at `9ef43ec`; see caveats below |
+| M12.4 README/reproduction | **complete** | clean-clone path tested at `1f37c35`; see caveats below |
 
 ## 2. DoD checklist (§14)
 
@@ -23,7 +23,7 @@
 |---|---|
 | `lake build`, zero `sorry` | ✅ |
 | `check_sound` only `propext`/`Quot.sound` | ✅ exact gate |
-| T1–T6, T8–T10 closed; T7 closed/dropped | ❌ **T8 todo**; T3 proved edge-annotated; T7 post-month, not “dropped at L2” |
+| T1–T6, T8–T10 closed; T7 closed/dropped | ❌ **T8 post-month (original DoD)**; T3 proved edge-annotated; T7 post-month |
 | Haskell certifies ≥ 25/30 benchmarks | ❌ **12 unique programs** certified (31/90 configurations) |
 | 10,000 mutations, zero accepts/crashes | ✅ |
 | North-star plot + raw CSV | ✅ |
@@ -53,9 +53,9 @@ line as written. This distinction must be explicit in the paper and README.
 ## 4. M12.1 findings
 
 - The reconciliation is accurate: T1/T2/T3(edge-annotated)/T4/T5/T6/T9/T10
-  proved; T8 todo; T7 post-month.
+  proved; T8 post-month; T7 post-month.
 - The table is a useful artifact, but it exposes that the theorem contract is not
-  fully closed. The paper correctly says T8 is open and T3 uses a revised
+  fully closed. The paper correctly says T8 is post-month and T3 uses a revised
   statement.
 - Do not mark M12.1 “complete” without the DoD qualifier: the *document* is
   complete, the *milestone* is not.
@@ -63,7 +63,7 @@ line as written. This distinction must be explicit in the paper and README.
 ## 5. M12.2 paper draft findings
 
 - Content covers architecture, T5/T6/T9, measurements and threats.
-- Length is now ~3,874 words / ~7.7 pages plus tables and code; this meets the
+- Length is now ~3,915 words / ~7.8 pages plus tables and code; this meets the
   8-page target as an estimate. Venue formatting is still unchecked.
 - Related work now integrates 13 references from the plan's Appendix A.
 - The draft adds the **12 unique programs** table; it no longer leaves readers to
@@ -92,7 +92,7 @@ is the reproducible recording.
 
 ## 7. M12.4 reproduction
 
-The scratch clean-clone test at `main`/`9ef43ec` passed:
+The clean-clone test at `main`/`1f37c35` passed:
 
 - Lean build/check, Haskell build, suite, axiom, triage, fuzz, plot, frontier,
   failure analysis.

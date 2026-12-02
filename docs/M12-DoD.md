@@ -4,7 +4,7 @@
 |---|---|
 | Status | **amended DoD accepted; M12 complete under the amendment** |
 | Date | 2026-12-01 |
-| Branch | `main` @ `2110292`; tag `m12` |
+| Branch | `main` @ `1f37c35` + final fixes; tag `m12` awaiting move |
 | Original DoD | 8/10 pass |
 | Amended DoD | 10/10 pass with two explicit deviations |
 
@@ -21,7 +21,7 @@
 | 7 | `TCB.md` one page | ✅ |
 | 8 | `THEOREMS.md` all statements/status | ✅ |
 | 9 | Demo ≤3 min from clean clone | ✅ 1.52 s |
-| 10 | 8-page write-up + threats | ✅ ~3,896 words + tables |
+| 10 | 8-page write-up + threats | ✅ ~3,915 words + tables |
 
 The original DoD therefore passes **8/10**; T8 and 25/30 do not.
 
@@ -41,7 +41,7 @@ frontier**, not as a complete theorem/usability suite. The amended exit is:
 | 7 | `TCB.md` one page | ✅ |
 | 8 | `THEOREMS.md` every statement/status | ✅ |
 | 9 | Demo ≤3 min from clean clone | ✅ |
-| 10 | 8-page write-up + threats | ✅ ~3,896 words + tables |
+| 10 | 8-page write-up + threats | ✅ ~3,915 words + tables |
 
 All ten amended items pass.
 

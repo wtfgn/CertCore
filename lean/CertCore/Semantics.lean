@@ -1429,6 +1429,30 @@ def runEdges (cfg : CFG) : Nat → Point → State →
           | none => none
           | some (es, q', s') => some (e.cmd :: es, q', s')
 
+/-- `runEdges` projects to the ordinary `run`; this connects T3 to `run`/`Safe`. -/
+theorem runEdges_run {cfg : CFG} {n : Nat} {p : Point} {s : State}
+    {edges : List EdgeCmd} {q : Point} {s' : State}
+    (h : runEdges cfg n p s = some (edges, q, s')) :
+    run cfg n p s = some (q, s') := by
+  induction n generalizing p s edges q s' with
+  | zero =>
+      simp [runEdges] at h
+      rcases h with ⟨rfl, rfl, rfl⟩
+      rfl
+  | succ n ih =>
+      unfold runEdges at h
+      split at h
+      · simp at h
+      · rename_i e q₁ s₁ hstep
+        split at h
+        · simp at h
+        · rename_i es q₂ s₂ htail
+          simp only [Option.some.injEq, Prod.mk.injEq] at h
+          rcases h with ⟨rfl, rfl, rfl⟩
+          have hstep' := (stepEdge_sound hstep).1
+          simpa [run, hstep'] using ih (p := q₁) (s := s₁)
+            (edges := es) (q := q₂) (s' := s₂) htail
+
 end CFG
 
 end CertCore
