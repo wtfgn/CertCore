@@ -1,0 +1,14 @@
+# Never upload build outputs or history to Cloud Build.
+.git
+.github
+.tools
+.lake
+haskell/dist-newstyle
+haskell/.cabal
+scratch
+bench/results
+docs
+**/__pycache__
+*.pyc
+*.olean
+*.ilean

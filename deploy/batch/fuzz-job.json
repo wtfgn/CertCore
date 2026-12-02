@@ -1,0 +1,36 @@
+{
+  "taskGroups": [
+    {
+      "taskCount": "10",
+      "parallelism": "10",
+      "taskSpec": {
+        "runnables": [
+          {
+            "container": {
+              "imageUri": "${IMAGE}",
+              "entrypoint": "/bin/bash",
+              "commands": ["/opt/certcore/shard.sh"]
+            }
+          }
+        ],
+        "environment": {
+          "variables": {
+            "MODE": "fuzz",
+            "OUT_DIR": "/tmp/certcore-out",
+            "BUCKET": "${BUCKET}",
+            "FUZZ_COUNT": "100000",
+            "FUZZ_BASE_SEED": "2026"
+          }
+        }
+      }
+    }
+  ],
+  "allocationPolicy": {
+    "location": {
+      "allowedLocations": ["regions/${REGION}"]
+    }
+  },
+  "logsPolicy": {
+    "destination": "CLOUD_LOGGING"
+  }
+}

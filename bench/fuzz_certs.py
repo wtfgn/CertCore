@@ -162,6 +162,14 @@ def mutate(rng: random.Random, strategy: int, base: dict, base_text: str) -> str
     raise AssertionError(strategy)
 
 
+def checker_base() -> list[str]:
+    """The trusted checker invocation; `CERTCORE_CHECK` overrides `lake exe`."""
+    override = os.environ.get("CERTCORE_CHECK", "")
+    if override:
+        return override.split()
+    return ["lake", "exe", "certcore"]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--count", type=int, default=10000)
@@ -184,7 +192,7 @@ def main() -> int:
     cases_path = SCRATCH / "cases.json"
     cases_path.write_text(json.dumps(texts), encoding="utf-8")
     run = subprocess.run(
-        ["lake", "exe", "certcore", "check-batch", str(GOLDEN_IMP), str(cases_path)],
+        checker_base() + ["check-batch", str(GOLDEN_IMP), str(cases_path)],
         cwd=ROOT,
         capture_output=True,
         text=True,

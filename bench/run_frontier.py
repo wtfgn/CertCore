@@ -45,6 +45,19 @@ def analyzer_base() -> list[str]:
     return ["cabal", "--project-dir=haskell", "run", "certcore-analyze", "--offline", "--"]
 
 
+def checker_base() -> list[str]:
+    """The trusted checker invocation.
+
+    Defaults to `lake exe certcore` for a local checkout. In a deployed image the
+    binary is prebuilt, so `CERTCORE_CHECK` points at it directly (mirrors
+    `CERTCORE_ANALYZE`); the checker itself is unchanged either way.
+    """
+    override = os.environ.get("CERTCORE_CHECK", "")
+    if override:
+        return override.split()
+    return ["lake", "exe", "certcore"]
+
+
 def timed(cmd: list[str], timeout: int = 120) -> tuple[subprocess.CompletedProcess | None, float, str]:
     start = time.perf_counter()
     try:
@@ -104,7 +117,7 @@ def main() -> int:
             if analyze is not None and analyze.returncode == 0 and cert.exists():
                 cert_bytes = cert.stat().st_size
                 check, check_ms_f, check_timeout = timed(
-                    ["lake", "exe", "certcore", "check", str(imp), str(cert)]
+                    checker_base() + ["check", str(imp), str(cert)]
                 )
                 check_ms = round(check_ms_f, 3)
                 if check is None:

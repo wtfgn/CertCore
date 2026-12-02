@@ -24,3 +24,6 @@ Thumbs.db
 
 # Local scratch
 /scratch/
+
+# Local toolchain (gcloud CLI lives inside the checkout; see deploy/README.md)
+/.tools/

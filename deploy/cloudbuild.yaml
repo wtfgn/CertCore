@@ -1,0 +1,46 @@
+# Cloud Build: produce the two images (A) from a clean checkout.
+#
+#   gcloud builds submit --config=deploy/cloudbuild.yaml \
+#       --substitutions=_REGION=asia-east1,_CHECKER_DOCKERFILE=deploy/Dockerfile .
+#
+# The resulting digest, not the tag, is what B and C label their results with.
+
+substitutions:
+  _REGION: asia-east1
+  _REPO: certcore
+  _TAG: manual
+
+steps:
+  # Target `checker` is the trusted CLI only; Cloud Run runs this one.
+  - id: build-checker
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --target=checker
+      - --build-arg=BUILD_ID=$BUILD_ID
+      - -t=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/checker:${_TAG}
+      - -f=deploy/Dockerfile
+      - .
+
+  # Target `tools` adds the untrusted analyzer and the benchmark harness.
+  - id: build-tools
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --target=tools
+      - --build-arg=BUILD_ID=$BUILD_ID
+      - -t=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/tools:${_TAG}
+      - -f=deploy/Dockerfile
+      - .
+
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/checker:${_TAG}
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/tools:${_TAG}
+
+options:
+  # The Lean build is 67 jobs; 8 vCPUs keeps it in the low minutes.
+  machineType: E2_HIGHCPU_8
+  diskSizeGb: 100
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: 3600s
