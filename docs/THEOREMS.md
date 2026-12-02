@@ -6,8 +6,8 @@ authoritative and live in the file named below.
 
 Status values: `todo` · `in-progress` · `proved` · `post-month`.
 
-M12.1 reconciles this table with the actual declarations at tag `m11`
-(`9ef43ec`).
+M12.1 reconciles this table with the actual declarations at tag `m12`
+(`a051519`); T3 was added after the `m11` baseline.
 
 | ID | Statement | Role | Difficulty | Status | Milestone | Lean declaration |
 |---|---|---|---|---|---|---|
