@@ -24,8 +24,8 @@
 | Frontier | ✅ 90 rows / 31 accepts / 0 soundness violations |
 | Failure analysis | ✅ 35 rejected-safe / 10 never-certified |
 | G2 | ✅ 10/10 |
-| Clean clone at `1f37c35` | ✅ Lean+Haskell build, suite, axiom, triage, fuzz, plot, frontier, G2, demo |
-| Demo | ✅ 1.75 s in the clean clone |
+| Clean clone at `56d555d` | ✅ Lean+Haskell build, suite, axiom, triage, fuzz, plot, frontier, G2, demo |
+| Demo | ✅ 1.39 s in the release clone |
 
 No code blocker found.
 
@@ -109,8 +109,8 @@ in M10/M11 and must stay in the release note.
 | R6 paper formatting | accepted post-release |
 | R7 fuzzer/timing caveats | accepted and documented |
 
-The clean clone at `1f37c35` passed Lean/Haskell build, suite, axiom, triage,
-fuzz, plot, frontier, G2 and the demo (1.75 s).
+The clean clone at `56d555d` passed Lean/Haskell build, suite, axiom, triage,
+fuzz, plot, frontier, G2 and the demo (1.39 s).
 
 ## 5. Release blockers and order
 
@@ -137,7 +137,7 @@ after fixes:
 | Independent finding | Resolution |
 |---|---|
 | `m12`/main mismatch | ✅ tag moved to final release commit |
-| clean clone tested pre-T3 | ✅ re-tested `1f37c35` (Lean/Haskell/suite/axiom/triage/fuzz/frontier/G2/demo) |
+| clean clone tested pre-T3 | ✅ re-tested `56d555d` (Lean/Haskell/suite/axiom/triage/fuzz/frontier/G2/demo) |
 | TCB lacks T3 | ✅ `stepEdge`/`runEdges`/`runEdges_run`/`run_sound` added |
 | T3 lacks projection to `run` | ✅ `CFG.runEdges_run` proved and audited |
 | T8 todo vs post-month contradiction | ✅ T8 is post-month everywhere |

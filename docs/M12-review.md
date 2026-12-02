@@ -15,7 +15,7 @@
 | M12.1 `THEOREMS.md` | **complete as a contract** | T3 proved edge-annotated; T8 post-month; fails original DoD only on T8 |
 | M12.2 paper draft | **expanded draft** | ~3,915 words / ~7.8 pages + tables; 13 references; venue formatting not checked |
 | M12.3 demo script/recording | **complete** | `bench/demo.py`; 1.52 s; transcript in `docs/demo.md` |
-| M12.4 README/reproduction | **complete** | clean-clone path tested at `1f37c35`; see caveats below |
+| M12.4 README/reproduction | **complete** | clean-clone path tested at `56d555d`; see caveats below |
 
 ## 2. DoD checklist (§14)
 
@@ -92,7 +92,7 @@ is the reproducible recording.
 
 ## 7. M12.4 reproduction
 
-The clean-clone test at `main`/`1f37c35` passed:
+The clean-clone test at `main`/`56d555d` passed:
 
 - Lean build/check, Haskell build, suite, axiom, triage, fuzz, plot, frontier,
   failure analysis.

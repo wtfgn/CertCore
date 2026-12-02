@@ -31,9 +31,9 @@ Lean kernel and the trusted semantics. The analyzer is outside the TCB.
 - 10,000 mutations: **0 accepted, 0 crashes**.
 - Frontier: **31/90 configurations accepted**, **12/30 unique programs**,
   0 accepted unsafe; 35 rejected-safe rows, 10 never-certified.
-- Demo: 1.52 s (local test), clean-clone 1.75 s.
-- Clean clone at the release base passed build, Haskell build, suite, axiom,
-  triage, fuzz, plot, frontier, G2 and demo.
+- Demo: 1.52 s (local test), 1.39 s in the release clone.
+- Clean clone at `56d555d` passed build, Haskell build, suite, axiom, triage,
+  fuzz, plot, frontier, G2 and demo.
 
 ## Explicit deviations
 
