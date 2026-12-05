@@ -40,6 +40,18 @@ CertCore's documentation is organized by **current contract**, **release**,
 | [`release/demo.md`](release/demo.md) | Demo transcript |
 | [`paper/paper-draft.md`](paper/paper-draft.md) | Eight-page-target paper draft |
 
+## Report for a general audience
+
+An academic-style report describing the project for readers without a
+verification background, in two parts plus a tutorial appendix:
+
+| Document | Purpose |
+|---|---|
+| [`report/README.md`](report/README.md) | Report index and reading guide |
+| [`report/CertCore-report.md`](report/CertCore-report.md) | Part 1: motivation, background, problem statement, related work, design |
+| [`report/CertCore-implementation-results.md`](report/CertCore-implementation-results.md) | Part 2: implementation walk-through, evaluation, limitations, references |
+| [`report/background-tutorial.md`](report/background-tutorial.md) | Appendix A: beginner's tutorial (semantics, invariants, abstract interpretation, certificates, TCB) |
+
 ## Historical snapshots (not current status)
 
 These are frozen records of earlier milestones. They may contain statements that
